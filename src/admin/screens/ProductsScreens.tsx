@@ -32,38 +32,79 @@ import {
   X,
   LampFloor,
 } from 'lucide-react';
-import { ADMIN_PRODUCTS } from '../../data/adminData';
 import type { AdminScreenId } from '../../types';
 import { AdminKpiCard, AdminStatusPill } from '../AdminShell';
+import { useAppPrefs } from '../../i18n/AppPrefsContext';
+import { useStore } from '../../context/StoreContext';
+
+const PRESET_PRODUCT_IMAGES = [
+  '/assets/prod_terracotta_chair.jpg',
+  '/assets/prod_arch_bookcase.jpg',
+  '/assets/prod_milano_dining.jpg',
+  '/assets/prod_soleil_vanity.jpg',
+  '/assets/prod_bar_stools.jpg',
+  '/assets/prod_exec_chair.jpg',
+  '/assets/prod_verona_outdoor.jpg',
+  '/assets/prod_velvet_loveseat.jpg',
+  '/assets/prod_travertine_lamp.jpg',
+  '/assets/prod_ceramic_decor.jpg',
+  '/assets/prod_aura_nightstand.jpg',
+  '/assets/prod_nesting_tables.jpg',
+];
 
 // 34_Products.png
-export const AdminProductsScreen: React.FC<{ onNavigate: (s: AdminScreenId) => void; searchQuery?: string }> = ({
+export const AdminProductsScreen: React.FC<{
+  onNavigate: (s: AdminScreenId) => void;
+  searchQuery?: string;
+  onToast?: (t: string) => void;
+}> = ({
   onNavigate,
   searchQuery = '',
+  onToast,
 }) => {
+  const { tr } = useAppPrefs();
+  const {
+    adminProducts,
+    adminCategories,
+    setEditingProductId,
+    duplicateAdminProduct,
+    deleteAdminProduct,
+  } = useStore();
   const [activeCat, setActiveCat] = useState('Barchasi');
+  const [statusFilter, setStatusFilter] = useState<'Barchasi' | 'Faol' | 'Nofaol'>('Barchasi');
+  const [sortBy, setSortBy] = useState<'new' | 'price-asc' | 'price-desc'>('new');
   const [search, setSearch] = useState('');
-  const [items, setItems] = useState(ADMIN_PRODUCTS);
 
+  const catIcons = [Armchair, Sofa, Armchair, Box, LampFloor];
   const cats = [
-    { name: 'Barchasi', count: 1356, icon: LayoutGrid },
-    { name: 'Kreslolar', count: 412, icon: Armchair },
-    { name: 'Divanlar', count: 198, icon: Sofa },
-    { name: 'Stullar', count: 286, icon: Armchair },
-    { name: 'Stollar', count: 124, icon: Box },
-    { name: 'Aksessuarlar', count: 96, icon: LampFloor },
+    { name: 'Barchasi', count: adminProducts.length, icon: LayoutGrid },
+    ...adminCategories.slice(0, 6).map((c, idx) => ({
+      name: c.name,
+      count: adminProducts.filter((p) => p.category === c.name).length || c.products,
+      icon: catIcons[idx % catIcons.length],
+    })),
   ];
 
   const effectiveSearch = (search || searchQuery).trim().toLowerCase();
-  const filtered = items.filter((p) => {
+  const baseFiltered = adminProducts.filter((p) => {
     const matchCat = activeCat === 'Barchasi' || p.category === activeCat;
+    const matchStatus = statusFilter === 'Barchasi' || p.status === statusFilter;
     const matchSearch =
       !effectiveSearch ||
       p.name.toLowerCase().includes(effectiveSearch) ||
       p.sku.toLowerCase().includes(effectiveSearch) ||
       p.category.toLowerCase().includes(effectiveSearch);
-    return matchCat && matchSearch;
+    return matchCat && matchStatus && matchSearch;
   });
+  const filtered =
+    sortBy === 'price-asc'
+      ? [...baseFiltered].sort((a, b) => a.price - b.price)
+      : sortBy === 'price-desc'
+      ? [...baseFiltered].sort((a, b) => b.price - a.price)
+      : baseFiltered;
+
+  const activeCount = adminProducts.filter((p) => p.status === 'Faol').length;
+  const totalStock = adminProducts.reduce((s, p) => s + p.stock, 0);
 
   return (
     <div className="space-y-4">
@@ -71,30 +112,30 @@ export const AdminProductsScreen: React.FC<{ onNavigate: (s: AdminScreenId) => v
         <AdminKpiCard
           icon={<Box className="w-6 h-6 text-[#A54B23]" />}
           iconBg="#FBEBE2"
-          label="Jami mahsulotlar"
-          value="1,356"
+          label={tr("Jami mahsulotlar")}
+          value={String(adminProducts.length)}
           trend="↑ +6%"
         />
         <AdminKpiCard
           icon={<CheckCircle2 className="w-6 h-6 text-[#15803D]" />}
           iconBg="#E1F7E7"
-          label="Faol mahsulotlar"
-          value="1,248"
+          label={tr("Faol mahsulotlar")}
+          value={String(activeCount)}
           trend="↑ +7%"
         />
         <AdminKpiCard
           icon={<PauseCircle className="w-6 h-6 text-[#C82828]" />}
           iconBg="#FEE2E2"
-          label="Nofaol mahsulotlar"
-          value="72"
+          label={tr("Nofaol mahsulotlar")}
+          value={String(adminProducts.length - activeCount)}
           trend="↓ -4%"
           trendDown
         />
         <AdminKpiCard
           icon={<Box className="w-6 h-6 text-[#1D63D8]" />}
           iconBg="#E3EEFF"
-          label="Ombordagi zaxira"
-          value="8,920 dona"
+          label={tr("Ombordagi zaxira")}
+          value={`${totalStock.toLocaleString()} dona`}
           trend="↑ +11%"
         />
       </div>
@@ -103,7 +144,7 @@ export const AdminProductsScreen: React.FC<{ onNavigate: (s: AdminScreenId) => v
         {/* Left Category Panel */}
         <div className="lg:col-span-3 bg-[#FFFDFB] border border-[#EADBD0] rounded-2xl p-3.5 flex flex-col justify-between min-w-0">
           <div>
-            <h2 className="text-[15px] font-extrabold mb-3">Kategoriyalar</h2>
+            <h2 className="text-[15px] font-extrabold mb-3">{tr("Kategoriyalar")}</h2>
             <div className="space-y-1.5">
               {cats.map((c) => {
                 const Icon = c.icon;
@@ -141,17 +182,20 @@ export const AdminProductsScreen: React.FC<{ onNavigate: (s: AdminScreenId) => v
         <div className="lg:col-span-9 bg-[#FFFDFB] border border-[#EADBD0] rounded-2xl p-3 sm:p-4 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
             <div className="flex items-center gap-2 text-[15px] font-extrabold">
-              <Box className="w-4 h-4 text-[#A54B23]" /> Mahsulotlar ro‘yxati (1,356)
+              <Box className="w-4 h-4 text-[#A54B23]" /> {tr("Mahsulotlar")} ({filtered.length})
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button className="px-3 py-1.5 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[12px] font-semibold flex items-center gap-1.5">
-                <Upload className="w-3.5 h-3.5" /> Import (Excel)
+                <Upload className="w-3.5 h-3.5" /> {tr("Import (Excel)")}
               </button>
               <button className="px-3 py-1.5 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[12px] font-semibold flex items-center gap-1.5">
-                <Download className="w-3.5 h-3.5" /> Export (Excel)
+                <Download className="w-3.5 h-3.5" /> {tr("Export (Excel)")}
               </button>
               <button
-                onClick={() => onNavigate('add-product')}
+                onClick={() => {
+                  setEditingProductId(null);
+                  onNavigate('add-product');
+                }}
                 className="px-3.5 py-1.5 rounded-xl bg-[#8E3A17] text-white text-[12px] font-bold flex items-center gap-1.5 shadow-sm hover:bg-[#7A3012]"
               >
                 <Plus className="w-3.5 h-3.5" /> Yangi mahsulot
@@ -160,24 +204,33 @@ export const AdminProductsScreen: React.FC<{ onNavigate: (s: AdminScreenId) => v
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-3">
-            <div className="sm:col-span-5 flex items-center gap-2 bg-[#FAF2EB] border border-[#EADBD0] rounded-xl px-3 py-2">
+            <div className="sm:col-span-6 flex items-center gap-2 bg-[#FAF2EB] border border-[#EADBD0] rounded-xl px-3 py-2">
               <Search className="w-4 h-4 text-[#7D685C]" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Nomi bo‘yicha qidirish"
+                placeholder={tr("Nomi bo‘yicha qidirish")}
                 className="w-full bg-transparent text-[12.5px] focus:outline-none"
               />
             </div>
-            {['Barcha kategoriya', 'Barcha holat', 'Saralash: Yangi'].map((f, i) => (
-              <button
-                key={f}
-                className={`${i === 2 ? 'sm:col-span-3' : 'sm:col-span-2'} px-2.5 py-2 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[12px] font-medium flex items-center justify-between`}
-              >
-                <span className="truncate">{f}</span>
-                <ChevronDown className="w-3.5 h-3.5 shrink-0" />
-              </button>
-            ))}
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as 'Barchasi' | 'Faol' | 'Nofaol')}
+              className="sm:col-span-3 px-2.5 py-2 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[12px] font-medium focus:outline-none"
+            >
+              <option value="Barchasi">{tr('Barchasi')}</option>
+              <option value="Faol">{tr('Faol')}</option>
+              <option value="Nofaol">{tr('Nofaol')}</option>
+            </select>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as 'new' | 'price-asc' | 'price-desc')}
+              className="sm:col-span-3 px-2.5 py-2 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[12px] font-medium focus:outline-none"
+            >
+              <option value="new">{tr('Yangi')}</option>
+              <option value="price-asc">{tr('Arzonidan qimmatiga')}</option>
+              <option value="price-desc">{tr('Qimmatidan arzoniga')}</option>
+            </select>
           </div>
 
           <div className="overflow-x-auto">
@@ -186,12 +239,12 @@ export const AdminProductsScreen: React.FC<{ onNavigate: (s: AdminScreenId) => v
                 <tr className="border-b border-[#EFE2D7] text-[#6E5A4F] text-[11.5px]">
                   <th className="py-2 pr-2"><input type="checkbox" className="accent-[#A54B23]" /></th>
                   <th className="py-2 pr-2 font-semibold">#</th>
-                  <th className="py-2 pr-2 font-semibold">Mahsulot</th>
-                  <th className="py-2 pr-2 font-semibold">Kategoriya</th>
-                  <th className="py-2 pr-2 font-semibold">Narx</th>
+                  <th className="py-2 pr-2 font-semibold">{tr("Mahsulot")}</th>
+                  <th className="py-2 pr-2 font-semibold">{tr("Kategoriya")}</th>
+                  <th className="py-2 pr-2 font-semibold">{tr("Narx")}</th>
                   <th className="py-2 pr-2 font-semibold">Zaxira</th>
-                  <th className="py-2 pr-2 font-semibold">Holat</th>
-                  <th className="py-2 font-semibold text-right">Amallar</th>
+                  <th className="py-2 pr-2 font-semibold">{tr("Holat")}</th>
+                  <th className="py-2 font-semibold text-right">{tr("Amallar")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F5EAE0]">
@@ -214,37 +267,38 @@ export const AdminProductsScreen: React.FC<{ onNavigate: (s: AdminScreenId) => v
                       </span>
                     </td>
                     <td className="py-2.5 pr-2 font-bold tabular-nums whitespace-nowrap">
-                      {p.price.toLocaleString('en-US')} so‘m
+                      {p.price.toLocaleString('en-US')} {tr("so‘m")}
                     </td>
-                    <td className="py-2.5 pr-2 whitespace-nowrap">{p.stock} dona</td>
+                    <td className="py-2.5 pr-2 whitespace-nowrap">{p.stock} {tr("dona")}</td>
                     <td className="py-2.5 pr-2">
                       <AdminStatusPill status={p.status} />
                     </td>
                     <td className="py-2.5 text-right">
                       <div className="inline-flex items-center gap-1.5">
                         <button
-                          onClick={() => onNavigate('edit-product')}
+                          onClick={() => {
+                            setEditingProductId(p.id);
+                            onNavigate('edit-product');
+                          }}
                           className="p-1.5 rounded-lg bg-[#FAF2EB] hover:bg-[#F3E2D4] text-[#5B3623]"
-                          title="Tahrirlash"
+                          title={tr("Tahrirlash")}
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
                         <button
-                          onClick={() =>
-                            setItems((prev) => [
-                              ...prev,
-                              { ...p, id: prev.length + 1, sku: `SS-00${prev.length + 1}` },
-                            ])
-                          }
+                          onClick={() => {
+                            duplicateAdminProduct(p.id);
+                            onToast?.('Yangi mahsulot qo‘shildi');
+                          }}
                           className="p-1.5 rounded-lg bg-[#FAF2EB] hover:bg-[#F3E2D4] text-[#5B3623]"
                           title="Nusxa olish"
                         >
                           <Copy className="w-3.5 h-3.5" />
                         </button>
                         <button
-                          onClick={() => setItems((prev) => prev.filter((x) => x.id !== p.id))}
+                          onClick={() => deleteAdminProduct(p.id)}
                           className="p-1.5 rounded-lg bg-[#FEE2E2]/70 hover:bg-[#FEE2E2] text-[#C82828]"
-                          title="O'chirish"
+                          title={tr("O'chirish")}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -288,26 +342,76 @@ export const AdminProductsScreen: React.FC<{ onNavigate: (s: AdminScreenId) => v
 export const AdminProductFormScreen: React.FC<{
   mode: 'add' | 'edit';
   onNavigate: (s: AdminScreenId) => void;
-}> = ({ mode, onNavigate }) => {
-  const [name, setName] = useState('Lounge kreslo');
-  const [sku, setSku] = useState('SS-001');
-  const [desc, setDesc] = useState(
-    'Zamonaviy dizayndagi qulay lounge kreslo. Uy, ofis va dam olish xonalari uchun ideal tanlov.'
-  );
-  const [price, setPrice] = useState(3600000);
-  const [discount, setDiscount] = useState(20);
-  const [stock, setStock] = useState(42);
-  const [minStock, setMinStock] = useState(10);
-  const [featured, setFeatured] = useState(true);
-  const [onSale, setOnSale] = useState(true);
-  const [isNew, setIsNew] = useState(false);
-  const [specs, setSpecs] = useState([
-    'Material: Mato',
-    'Rang: To‘q sariq',
-    'O‘lcham: 80 × 75 × 85 cm',
-  ]);
+  onToast?: (t: string) => void;
+}> = ({ mode, onNavigate, onToast }) => {
+  const { tr } = useAppPrefs();
+  const { adminProducts, adminCategories, editingProductId, saveAdminProduct } = useStore();
+  const editItem =
+    mode === 'edit'
+      ? adminProducts.find((p) => p.id === editingProductId) || adminProducts[0]
+      : null;
 
-  const discountedPrice = Math.round(price * (1 - discount / 100));
+  const [name, setName] = useState(editItem?.name || '');
+  const [sku, setSku] = useState(
+    editItem?.sku || `SS-${String(adminProducts.length + 1).padStart(3, '0')}`
+  );
+  const [desc, setDesc] = useState(
+    editItem?.description ||
+      'Zamonaviy dizayndagi premium mebel mahsuloti. Uy va ofis interyeri uchun qulay tanlov.'
+  );
+  const [category, setCategory] = useState(editItem?.category || adminCategories[0]?.name || 'Kreslolar');
+  const [brand, setBrand] = useState(editItem?.brand || 'Seat & Space');
+  const [price, setPrice] = useState(editItem?.price || 2850000);
+  const [discount, setDiscount] = useState(editItem?.discountPercent ?? 15);
+  const [stock, setStock] = useState(editItem?.stock ?? 25);
+  const [minStock, setMinStock] = useState(editItem?.minStock ?? 8);
+  const [status, setStatus] = useState<'Faol' | 'Nofaol'>(editItem?.status || 'Faol');
+  const [image, setImage] = useState(editItem?.image || PRESET_PRODUCT_IMAGES[1]);
+  const [featured, setFeatured] = useState(editItem?.isFeatured ?? true);
+  const [onSale, setOnSale] = useState((editItem?.discountPercent ?? 15) > 0);
+  const [isNew, setIsNew] = useState(editItem?.isNew ?? true);
+  const [specs, setSpecs] = useState([
+    'Material: Yog‘och / Mato',
+    'Rang: Tabiiy eman',
+    'Kafolat: 24 oy',
+  ]);
+  const [imgIdx, setImgIdx] = useState(0);
+
+  const discountedPrice = Math.round(price * (1 - (onSale ? discount : 0) / 100));
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') setImage(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSave = () => {
+    saveAdminProduct(
+      {
+        name: name.trim() || 'Yangi mebel',
+        sku,
+        description: desc,
+        category,
+        brand,
+        priceSom: price,
+        discountPercent: onSale ? discount : 0,
+        stock,
+        minStock,
+        status,
+        image,
+        isFeatured: featured,
+        isNew,
+        specs,
+      },
+      mode === 'edit' ? editItem?.id : null
+    );
+    onToast?.(mode === 'edit' ? 'Mahsulot yangilandi' : 'Yangi mahsulot qo‘shildi');
+    onNavigate('products');
+  };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -376,14 +480,18 @@ export const AdminProductFormScreen: React.FC<{
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="text-[12px] font-bold">
-              Kategoriya <span className="text-[#D92D20]">*</span>
+              {tr("Kategoriya")} <span className="text-[#D92D20]">*</span>
             </label>
             <div className="mt-1 flex items-center gap-2 bg-[#FAF2EB] border border-[#EADBD0] rounded-xl px-3 py-2">
               <Armchair className="w-4 h-4 text-[#8E4B2B]" />
-              <select className="w-full bg-transparent text-[13px] focus:outline-none">
-                <option>Kreslolar</option>
-                <option>Divanlar</option>
-                <option>Stollar</option>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full bg-transparent text-[13px] focus:outline-none"
+              >
+                {adminCategories.map((c) => (
+                  <option key={c.id} value={c.name}>{c.name}</option>
+                ))}
               </select>
             </div>
           </div>
@@ -393,9 +501,14 @@ export const AdminProductFormScreen: React.FC<{
             </label>
             <div className="mt-1 flex items-center gap-2 bg-[#FAF2EB] border border-[#EADBD0] rounded-xl px-3 py-2">
               <Tag className="w-4 h-4 text-[#8E4B2B]" />
-              <select className="w-full bg-transparent text-[13px] focus:outline-none">
-                <option>Seat &amp; Space</option>
-                <option>IKEA</option>
+              <select
+                value={brand}
+                onChange={(e) => setBrand(e.target.value)}
+                className="w-full bg-transparent text-[13px] focus:outline-none"
+              >
+                <option value="Seat & Space">Seat &amp; Space</option>
+                <option value="IKEA">IKEA</option>
+                <option value="Xiaomi">Xiaomi</option>
               </select>
             </div>
           </div>
@@ -404,7 +517,7 @@ export const AdminProductFormScreen: React.FC<{
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label className="text-[12px] font-bold">
-              Narx <span className="text-[#D92D20]">*</span>
+              {tr("Narx")} <span className="text-[#D92D20]">*</span>
             </label>
             <div className="mt-1 flex items-center justify-between bg-[#FAF2EB] border border-[#EADBD0] rounded-xl px-3 py-2 text-[12.5px]">
               <input
@@ -413,11 +526,11 @@ export const AdminProductFormScreen: React.FC<{
                 onChange={(e) => setPrice(Number(e.target.value) || 0)}
                 className="w-full bg-transparent font-bold focus:outline-none tabular-nums"
               />
-              <span className="text-[#6E5A4F]">so‘m</span>
+              <span className="text-[#6E5A4F]">{tr("so‘m")}</span>
             </div>
           </div>
           <div>
-            <label className="text-[12px] font-bold">Chegirma <span className="text-[#7D685C] font-normal">(ixtiyoriy)</span></label>
+            <label className="text-[12px] font-bold">{tr("Chegirma")} <span className="text-[#7D685C] font-normal">(ixtiyoriy)</span></label>
             <div className="mt-1 flex items-center justify-between bg-[#FAF2EB] border border-[#EADBD0] rounded-xl px-3 py-2 text-[12.5px]">
               <span className="text-[#8E4B2B] mr-1">%</span>
               <input
@@ -433,7 +546,7 @@ export const AdminProductFormScreen: React.FC<{
             <label className="text-[12px] font-bold">Chegirmadagi narx</label>
             <div className="mt-1 flex items-center justify-between bg-[#E3F5E4] border border-[#BBE5BF] rounded-xl px-3 py-2 text-[12.5px] font-extrabold text-[#15803D]">
               <span className="tabular-nums">{discountedPrice.toLocaleString('en-US')}</span>
-              <span>so‘m</span>
+              <span>{tr("so‘m")}</span>
             </div>
           </div>
         </div>
@@ -452,13 +565,17 @@ export const AdminProductFormScreen: React.FC<{
           </div>
           <div>
             <label className="text-[12px] font-bold">
-              Holat <span className="text-[#D92D20]">*</span>
+              {tr("Holat")} <span className="text-[#D92D20]">*</span>
             </label>
             <div className="mt-1 flex items-center gap-2 bg-[#FAF2EB] border border-[#EADBD0] rounded-xl px-3 py-2 text-[13px]">
               <span className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" />
-              <select className="w-full bg-transparent font-semibold focus:outline-none">
-                <option>Faol</option>
-                <option>Nofaol</option>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value as 'Faol' | 'Nofaol')}
+                className="w-full bg-transparent font-semibold focus:outline-none"
+              >
+                <option value="Faol">{tr("Faol")}</option>
+                <option value="Nofaol">{tr("Nofaol")}</option>
               </select>
             </div>
           </div>
@@ -476,7 +593,7 @@ export const AdminProductFormScreen: React.FC<{
 
         <div className="pt-1">
           <div className="flex items-center gap-1.5 text-[13px] font-extrabold mb-2">
-            <Settings className="w-4 h-4 text-[#8E4B2B]" /> Xususiyatlar
+            <Settings className="w-4 h-4 text-[#8E4B2B]" /> {tr("Xususiyatlar")}
           </div>
           <div className="flex flex-wrap gap-2">
             {specs.map((s) => (
@@ -520,35 +637,43 @@ export const AdminProductFormScreen: React.FC<{
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
             <div className="sm:col-span-3 relative rounded-2xl overflow-hidden aspect-[1.08/1] bg-[#EFE3D7]">
-              <img src="/assets/prod_terracotta_chair.jpg" alt="" className="w-full h-full object-cover" />
+              <img src={image} alt={name || 'Mahsulot'} className="w-full h-full object-cover" />
               <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-[#3A2216]/80 text-white text-[10.5px] font-bold flex items-center gap-1">
                 <Star className="w-3 h-3 fill-white" /> Asosiy rasm
               </span>
               <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5">
-                <button className="w-8 h-8 rounded-lg bg-white/90 flex items-center justify-center shadow">
-                  <Pencil className="w-4 h-4" />
-                </button>
-                <button className="w-8 h-8 rounded-lg bg-white/90 text-[#C82828] flex items-center justify-center shadow">
-                  <Trash2 className="w-4 h-4" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextIdx = (imgIdx + 1) % PRESET_PRODUCT_IMAGES.length;
+                    setImgIdx(nextIdx);
+                    setImage(PRESET_PRODUCT_IMAGES[nextIdx]);
+                  }}
+                  className="px-2.5 h-8 rounded-lg bg-white/95 text-[#241008] text-[11px] font-bold flex items-center gap-1 shadow"
+                >
+                  <Pencil className="w-3.5 h-3.5" /> Keyingi
                 </button>
               </div>
             </div>
             <div className="grid grid-cols-5 sm:grid-cols-1 gap-1.5">
-              {['/assets/terra_ang_1.jpg', '/assets/terra_ang_2.jpg', '/assets/terra_ang_3.jpg', '/assets/terra_ang_4.jpg'].map(
-                (img, i) => (
-                  <div
-                    key={img}
+              {PRESET_PRODUCT_IMAGES.slice(0, 4).map(
+                (imgPath) => (
+                  <button
+                    key={imgPath}
+                    type="button"
+                    onClick={() => setImage(imgPath)}
                     className={`rounded-xl overflow-hidden aspect-[1.35/1] border ${
-                      i === 0 ? 'border-[#A54B23]' : 'border-[#EADBD0]'
+                      image === imgPath ? 'border-[#A54B23] ring-2 ring-[#A54B23]/40' : 'border-[#EADBD0]'
                     }`}
                   >
-                    <img src={img} alt="" className="w-full h-full object-cover" />
-                  </div>
+                    <img src={imgPath} alt="" className="w-full h-full object-cover" />
+                  </button>
                 )
               )}
-              <button className="w-full aspect-[1.35/1] sm:aspect-[1.6/1] rounded-xl border-2 border-dashed border-[#DFC9B7] flex items-center justify-center text-[#8E4B2B] hover:bg-[#FAF2EB]">
+              <label className="w-full aspect-[1.35/1] sm:aspect-[1.6/1] rounded-xl border-2 border-dashed border-[#DFC9B7] flex items-center justify-center text-[#8E4B2B] hover:bg-[#FAF2EB] cursor-pointer">
                 <Plus className="w-5 h-5" />
-              </button>
+                <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
+              </label>
             </div>
           </div>
         </div>
@@ -618,14 +743,15 @@ export const AdminProductFormScreen: React.FC<{
               onClick={() => onNavigate('products')}
               className="py-2.5 rounded-xl bg-[#FFFDFB] border border-[#DFC9B7] text-[#241008] text-[13px] font-bold"
             >
-              Bekor qilish
+              {tr("Bekor qilish")}
             </button>
             <button
-              onClick={() => onNavigate('products')}
-              className="py-2.5 rounded-xl bg-[#8E3A17] text-white text-[13px] font-bold flex items-center justify-center gap-1.5 shadow"
+              type="button"
+              onClick={handleSave}
+              className="py-2.5 rounded-xl bg-[#8E3A17] hover:bg-[#7A3012] text-white text-[13px] font-bold flex items-center justify-center gap-1.5 shadow transition"
             >
               <Save className="w-4 h-4" />
-              {mode === 'edit' ? 'O‘zgarishlarni saqlash' : 'Mahsulotni saqlash'}
+              {mode === 'edit' ? tr('O‘zgarishlarni saqlash') : tr('Mahsulotni saqlash')}
             </button>
           </div>
         </div>

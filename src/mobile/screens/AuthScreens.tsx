@@ -9,6 +9,7 @@ import {
   Info,
   Lock,
   Mail,
+  Phone,
   ShieldCheck,
   User,
 } from 'lucide-react';
@@ -20,11 +21,15 @@ import {
   TelegramLogo,
 } from '../../components/BrandIcons';
 import type { CustomerScreenId } from '../../types';
+import { useAppPrefs } from '../../i18n/AppPrefsContext';
+import { useStore } from '../../context/StoreContext';
 
 interface AuthScreensProps {
   screen: CustomerScreenId;
   onNavigate: (s: CustomerScreenId) => void;
   onBack: () => void;
+  onSwitchToAdmin?: () => void;
+  onToast?: (t: string) => void;
 }
 
 const AuthLayout: React.FC<{
@@ -32,52 +37,71 @@ const AuthLayout: React.FC<{
   onBack: () => void;
   onHome: () => void;
   children: React.ReactNode;
-}> = ({ showBack = true, onBack, onHome, children }) => (
-  <div className="min-h-screen w-full bg-[#FAF2EB] flex items-center justify-center p-3 pb-16 sm:p-6">
-    <div className="w-full max-w-4xl bg-[#FFFDF9] border border-[#EADBD0] rounded-3xl shadow-[0_20px_60px_rgba(36,16,8,0.08)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 animate-scale-in">
-      {/* Left/Top Visual Panel */}
-      <div className="lg:col-span-5 relative h-44 sm:h-52 lg:h-auto bg-[#EFE2D5]">
-        <img
-          src="/assets/hero_auth_room.jpg"
-          alt="Seat & Space"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-[#FFFDF9] lg:bg-gradient-to-t lg:from-[#241008]/80 lg:via-[#241008]/15 lg:to-black/10" />
-        <button
-          onClick={onHome}
-          className="absolute top-3.5 left-4 flex items-center gap-2 bg-[#FFFDF9]/90 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-sm"
-        >
-          <SeatSpaceChairIcon className="w-6 h-6" />
-          <span className="text-[15px] font-extrabold text-[#241008]">Seat &amp; Space</span>
-        </button>
-        {showBack && (
+}> = ({ showBack = true, onBack, onHome, children }) => {
+  const { tr } = useAppPrefs();
+  return (
+    <div className="min-h-screen w-full bg-[#FAF2EB] flex items-center justify-center p-3 pb-16 sm:p-6">
+      <div className="w-full max-w-4xl bg-[#FFFDF9] border border-[#EADBD0] rounded-3xl shadow-[0_20px_60px_rgba(36,16,8,0.08)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 animate-scale-in">
+        {/* Left/Top Visual Panel */}
+        <div className="lg:col-span-5 relative h-44 sm:h-52 lg:h-auto bg-[#EFE2D5]">
+          <img
+            src="/assets/hero_auth_room.jpg"
+            alt="Seat & Space"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-[#FFFDF9] lg:bg-gradient-to-t lg:from-[#241008]/80 lg:via-[#241008]/15 lg:to-black/10" />
           <button
-            onClick={onBack}
-            className="absolute top-14 left-4 w-9 h-9 rounded-full bg-[#F3E5D8]/95 hover:bg-white flex items-center justify-center text-[#241008] shadow"
-            aria-label="Orqaga"
+            onClick={onHome}
+            className="absolute top-3.5 left-4 flex items-center gap-2 bg-[#FFFDF9]/90 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-sm"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <SeatSpaceChairIcon className="w-6 h-6" />
+            <span className="text-[15px] font-extrabold text-[#241008]">Seat &amp; Space</span>
           </button>
-        )}
-        <div className="hidden lg:block absolute bottom-6 left-6 right-6 text-white">
-          <div className="text-xl font-extrabold leading-tight">Uy va ofis uchun zamonaviy mebellar</div>
-          <p className="text-xs text-white/85 mt-1.5">Sifat • Qulaylik • Uslub</p>
+          {showBack && (
+            <button
+              onClick={onBack}
+              className="absolute top-14 left-4 w-9 h-9 rounded-full bg-[#F3E5D8]/95 hover:bg-white flex items-center justify-center text-[#241008] shadow"
+              aria-label={tr('Orqaga')}
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+          )}
+          <div className="hidden lg:block absolute bottom-6 left-6 right-6 text-white">
+            <div className="text-xl font-extrabold leading-tight">{tr('Uy va ofis uchun zamonaviy mebellar')}</div>
+            <p className="text-xs text-white/85 mt-1.5">{tr('Sifat • Qulaylik • Uslub')}</p>
+          </div>
+        </div>
+
+        {/* Right Form */}
+        <div className="lg:col-span-7 p-5 sm:p-8 flex flex-col justify-center">
+          {children}
         </div>
       </div>
-
-      {/* Right Form */}
-      <div className="lg:col-span-7 p-5 sm:p-8 flex flex-col justify-center">
-        {children}
-      </div>
     </div>
-  </div>
-);
+  );
+};
 
-export const AuthScreens: React.FC<AuthScreensProps> = ({ screen, onNavigate, onBack }) => {
+export const AuthScreens: React.FC<AuthScreensProps> = ({
+  screen,
+  onNavigate,
+  onBack,
+  onSwitchToAdmin,
+  onToast,
+}) => {
+  const { tr } = useAppPrefs();
+  const { registerUser, loginUser } = useStore();
   const [showPass, setShowPass] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [remember, setRemember] = useState(true);
   const [agree, setAgree] = useState(true);
+  const [loginId, setLoginId] = useState('');
+  const [loginPass, setLoginPass] = useState('');
+  const [loginError, setLoginError] = useState('');
+  const [signupName, setSignupName] = useState('');
+  const [signupPhone, setSignupPhone] = useState('+998 ');
+  const [signupEmail, setSignupEmail] = useState('');
+  const [signupPass, setSignupPass] = useState('');
+  const [signupError, setSignupError] = useState('');
   const [newPass, setNewPass] = useState('Seatspace');
   const [confirmPass, setConfirmPass] = useState('');
   const [otpDigits, setOtpDigits] = useState(['8', '4', '7', '2', '9', '6']);
@@ -96,17 +120,35 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ screen, onNavigate, on
     return (
       <AuthLayout showBack={false} onBack={onBack} onHome={() => onNavigate('home')}>
         <div className="max-w-md w-full mx-auto text-center">
-          <h1 className="text-[24px] sm:text-[28px] font-extrabold text-[#241008]">Tizimga kirish</h1>
+          <h1 className="text-[24px] sm:text-[28px] font-extrabold text-[#241008]">{tr("Tizimga kirish")}</h1>
           <p className="text-[12.5px] text-[#6E5A4F] mt-1">
             Akkauntingizga kiring va qulay xarid qiling
           </p>
 
-          <div className="mt-5 space-y-3 text-left">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!loginId.trim()) {
+                setLoginError(tr('Iltimos, to‘g‘ri telefon raqam kiriting'));
+                return;
+              }
+              const user = loginUser({ identifier: loginId });
+              setLoginError('');
+              onToast?.(`Xush kelibsiz, ${user?.fullName || ''}!`);
+              onNavigate('profile');
+            }}
+            className="mt-5 space-y-3 text-left"
+          >
             <div className="flex items-center gap-2.5 bg-[#F4E7DC] border border-[#E7D6C7] rounded-2xl px-3.5 py-3">
               <Mail className="w-4 h-4 text-[#8E4B2B] shrink-0" />
               <input
                 type="text"
-                placeholder="Email yoki telefon raqam"
+                value={loginId}
+                onChange={(e) => {
+                  setLoginId(e.target.value);
+                  if (loginError) setLoginError('');
+                }}
+                placeholder={tr("Telefon raqam yoki Email")}
                 className="w-full bg-transparent text-[13px] text-[#241008] placeholder-[#6E5A4F] focus:outline-none min-w-0"
               />
             </div>
@@ -115,13 +157,21 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ screen, onNavigate, on
               <Lock className="w-4 h-4 text-[#8E4B2B] shrink-0" />
               <input
                 type={showPass ? 'text' : 'password'}
-                placeholder="Parol"
+                value={loginPass}
+                onChange={(e) => setLoginPass(e.target.value)}
+                placeholder={tr("Parol")}
                 className="w-full bg-transparent text-[13px] text-[#241008] placeholder-[#6E5A4F] focus:outline-none min-w-0"
               />
-              <button onClick={() => setShowPass(!showPass)} className="text-[#6E5A4F]">
+              <button type="button" onClick={() => setShowPass(!showPass)} className="text-[#6E5A4F]">
                 {showPass ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
               </button>
             </div>
+
+            {loginError && (
+              <div className="text-[12px] font-semibold text-[#C82828] bg-[#FEE2E2] px-3 py-2 rounded-xl">
+                {loginError}
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] pt-0.5">
               <label className="flex items-center gap-2 cursor-pointer">
@@ -131,24 +181,24 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ screen, onNavigate, on
                   onChange={(e) => setRemember(e.target.checked)}
                   className="accent-[#8E3A17] w-4 h-4 rounded"
                 />
-                <span className="font-medium text-[#241008]">Meni eslab qol</span>
+                <span className="font-medium text-[#241008]">{tr("Meni eslab qol")}</span>
               </label>
-              <button onClick={() => onNavigate('forgot-password')} className="font-semibold text-[#A54B23]">
+              <button type="button" onClick={() => onNavigate('forgot-password')} className="font-semibold text-[#A54B23]">
                 Parolni unutdingizmi?
               </button>
             </div>
 
             <button
-              onClick={() => onNavigate('profile')}
+              type="submit"
               className="w-full py-3.5 rounded-2xl bg-[#8E3A17] hover:bg-[#7A3012] text-white text-[14.5px] font-bold flex items-center justify-center gap-2 shadow-md transition mt-2"
             >
-              Kirish <ArrowRight className="w-4 h-4" />
+              {tr("Kirish")} <ArrowRight className="w-4 h-4" />
             </button>
-          </div>
+          </form>
 
           <div className="flex items-center gap-3 my-5">
             <div className="flex-1 h-px bg-[#EADBD0]" />
-            <span className="text-[11.5px] text-[#6E5A4F]">Yoki orqali kiring</span>
+            <span className="text-[11.5px] text-[#6E5A4F]">{tr("Yoki orqali kiring")}</span>
             <div className="flex-1 h-px bg-[#EADBD0]" />
           </div>
 
@@ -167,9 +217,20 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ screen, onNavigate, on
           <div className="mt-5 text-[12.5px] text-[#5B4539]">
             Hisobingiz yo‘qmi?{' '}
             <button onClick={() => onNavigate('signup')} className="font-bold text-[#A54B23]">
-              Ro‘yxatdan o‘tish
+              {tr("Ro‘yxatdan o‘tish")}
             </button>
           </div>
+          {onSwitchToAdmin && (
+            <div className="mt-4 pt-3 border-t border-[#EADBD0]">
+              <button
+                type="button"
+                onClick={onSwitchToAdmin}
+                className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[#6E5A4F] hover:text-[#A54B23] transition"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" /> {tr("Admin panelga kirish")}
+              </button>
+            </div>
+          )}
         </div>
       </AuthLayout>
     );
@@ -180,32 +241,86 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ screen, onNavigate, on
     return (
       <AuthLayout onBack={onBack} onHome={() => onNavigate('catalog')}>
         <div className="max-w-md w-full mx-auto text-center">
-          <h1 className="text-[24px] sm:text-[26px] font-extrabold text-[#241008]">Ro‘yxatdan o‘tish</h1>
-          <p className="text-[12.5px] text-[#6E5A4F] mt-0.5">Yangi akkaunt yarating</p>
+          <h1 className="text-[24px] sm:text-[26px] font-extrabold text-[#241008]">{tr("Ro‘yxatdan o‘tish")}</h1>
+          <p className="text-[12.5px] text-[#6E5A4F] mt-0.5">{tr("Yangi akkaunt yarating")}</p>
 
-          <div className="mt-4 space-y-2.5 text-left">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (signupName.trim().length < 2) {
+                setSignupError(tr('Iltimos, ism va familiyangizni kiriting'));
+                return;
+              }
+              if (signupPhone.replace(/\D/g, '').length < 9) {
+                setSignupError(tr('Iltimos, to‘g‘ri telefon raqam kiriting'));
+                return;
+              }
+              const created = registerUser({
+                fullName: signupName,
+                phone: signupPhone,
+                email: signupEmail,
+              });
+              setSignupError('');
+              onToast?.(`Xush kelibsiz, ${created.fullName}!`);
+              onNavigate('profile');
+            }}
+            className="mt-4 space-y-2.5 text-left"
+          >
             <div className="flex items-center gap-2.5 bg-[#F4E7DC] border border-[#E7D6C7] rounded-2xl px-3.5 py-2.5">
-              <User className="w-4 h-4 text-[#8E4B2B]" />
-              <input type="text" placeholder="Ism va familiya" className="w-full bg-transparent text-[13px] placeholder-[#6E5A4F] focus:outline-none min-w-0" />
+              <User className="w-4 h-4 text-[#8E4B2B] shrink-0" />
+              <input
+                type="text"
+                value={signupName}
+                onChange={(e) => {
+                  setSignupName(e.target.value);
+                  if (signupError) setSignupError('');
+                }}
+                placeholder={tr("Ism va familiya *")}
+                className="w-full bg-transparent text-[13px] placeholder-[#6E5A4F] focus:outline-none min-w-0"
+              />
             </div>
             <div className="flex items-center gap-2.5 bg-[#F4E7DC] border border-[#E7D6C7] rounded-2xl px-3.5 py-2.5">
-              <Mail className="w-4 h-4 text-[#8E4B2B]" />
-              <input type="text" placeholder="Email yoki telefon raqam" className="w-full bg-transparent text-[13px] placeholder-[#6E5A4F] focus:outline-none min-w-0" />
+              <Phone className="w-4 h-4 text-[#8E4B2B] shrink-0" />
+              <input
+                type="tel"
+                value={signupPhone}
+                onChange={(e) => {
+                  setSignupPhone(e.target.value);
+                  if (signupError) setSignupError('');
+                }}
+                placeholder={tr("Telefon raqam *")}
+                className="w-full bg-transparent text-[13px] placeholder-[#6E5A4F] focus:outline-none min-w-0"
+              />
             </div>
             <div className="flex items-center gap-2.5 bg-[#F4E7DC] border border-[#E7D6C7] rounded-2xl px-3.5 py-2.5">
-              <Lock className="w-4 h-4 text-[#8E4B2B]" />
-              <input type={showPass ? 'text' : 'password'} placeholder="Parol" className="w-full bg-transparent text-[13px] placeholder-[#6E5A4F] focus:outline-none min-w-0" />
-              <button onClick={() => setShowPass(!showPass)} className="text-[#6E5A4F]">
+              <Mail className="w-4 h-4 text-[#8E4B2B] shrink-0" />
+              <input
+                type="email"
+                value={signupEmail}
+                onChange={(e) => setSignupEmail(e.target.value)}
+                placeholder="Email (ixtiyoriy)"
+                className="w-full bg-transparent text-[13px] placeholder-[#6E5A4F] focus:outline-none min-w-0"
+              />
+            </div>
+            <div className="flex items-center gap-2.5 bg-[#F4E7DC] border border-[#E7D6C7] rounded-2xl px-3.5 py-2.5">
+              <Lock className="w-4 h-4 text-[#8E4B2B] shrink-0" />
+              <input
+                type={showPass ? 'text' : 'password'}
+                value={signupPass}
+                onChange={(e) => setSignupPass(e.target.value)}
+                placeholder={tr("Parol")}
+                className="w-full bg-transparent text-[13px] placeholder-[#6E5A4F] focus:outline-none min-w-0"
+              />
+              <button type="button" onClick={() => setShowPass(!showPass)} className="text-[#6E5A4F]">
                 {showPass ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
               </button>
             </div>
-            <div className="flex items-center gap-2.5 bg-[#F4E7DC] border border-[#E7D6C7] rounded-2xl px-3.5 py-2.5">
-              <Lock className="w-4 h-4 text-[#8E4B2B]" />
-              <input type={showConfirm ? 'text' : 'password'} placeholder="Parolni tasdiqlang" className="w-full bg-transparent text-[13px] placeholder-[#6E5A4F] focus:outline-none min-w-0" />
-              <button onClick={() => setShowConfirm(!showConfirm)} className="text-[#6E5A4F]">
-                {showConfirm ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-              </button>
-            </div>
+
+            {signupError && (
+              <div className="text-[12px] font-semibold text-[#C82828] bg-[#FEE2E2] px-3 py-2 rounded-xl">
+                {signupError}
+              </div>
+            )}
 
             <label className="flex items-center gap-2 text-[12px] pt-1 cursor-pointer">
               <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="accent-[#8E3A17] w-4 h-4 rounded" />
@@ -213,16 +328,16 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ screen, onNavigate, on
             </label>
 
             <button
-              onClick={() => onNavigate('otp')}
+              type="submit"
               className="w-full py-3 rounded-2xl bg-[#8E3A17] hover:bg-[#7A3012] text-white text-[14.5px] font-bold flex items-center justify-center gap-2 shadow-md transition"
             >
-              Ro‘yxatdan o‘tish <ArrowRight className="w-4 h-4" />
+              {tr("Ro‘yxatdan o‘tish")} <ArrowRight className="w-4 h-4" />
             </button>
-          </div>
+          </form>
 
           <div className="flex items-center gap-3 my-4">
             <div className="flex-1 h-px bg-[#EADBD0]" />
-            <span className="text-[11.5px] text-[#6E5A4F]">Yoki orqali kiring</span>
+            <span className="text-[11.5px] text-[#6E5A4F]">{tr("Yoki orqali kiring")}</span>
             <div className="flex-1 h-px bg-[#EADBD0]" />
           </div>
 
@@ -234,7 +349,7 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ screen, onNavigate, on
 
           <div className="mt-4 text-[12.5px] text-[#5B4539]">
             Allaqachon hisobingiz bormi?{' '}
-            <button onClick={() => onNavigate('login')} className="font-bold text-[#A54B23]">Kirish</button>
+            <button onClick={() => onNavigate('login')} className="font-bold text-[#A54B23]">{tr("Kirish")}</button>
           </div>
         </div>
       </AuthLayout>
@@ -246,7 +361,7 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ screen, onNavigate, on
     return (
       <AuthLayout onBack={onBack} onHome={() => onNavigate('catalog')}>
         <div className="max-w-md w-full mx-auto text-center">
-          <h1 className="text-[24px] sm:text-[26px] font-extrabold text-[#241008]">Parolni tiklash</h1>
+          <h1 className="text-[24px] sm:text-[26px] font-extrabold text-[#241008]">{tr("Parolni tiklash")}</h1>
           <p className="text-[12.5px] text-[#6E5A4F] mt-1">
             Parolni tiklash uchun emailingiz yoki telefon raqamingizni kiriting
           </p>
@@ -254,7 +369,7 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ screen, onNavigate, on
           <div className="mt-5 space-y-3 text-left">
             <div className="flex items-center gap-2.5 bg-[#F4E7DC] border border-[#E7D6C7] rounded-2xl px-3.5 py-3">
               <Mail className="w-4 h-4 text-[#8E4B2B]" />
-              <input type="text" placeholder="Email yoki telefon raqam" className="w-full bg-transparent text-[13px] placeholder-[#6E5A4F] focus:outline-none min-w-0" />
+              <input type="text" placeholder={tr("Email yoki telefon raqam")} className="w-full bg-transparent text-[13px] placeholder-[#6E5A4F] focus:outline-none min-w-0" />
             </div>
 
             <button
@@ -275,7 +390,7 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ screen, onNavigate, on
             onClick={() => onNavigate('login')}
             className="w-full py-3 rounded-2xl bg-[#F4E7DC] border border-[#E7D6C7] text-[#241008] text-[13.5px] font-bold flex items-center justify-center gap-2"
           >
-            <ArrowLeft className="w-4 h-4" /> Tizimga kirish
+            <ArrowLeft className="w-4 h-4" /> {tr("Tizimga kirish")}
           </button>
 
           <div className="my-5"><ForgotEnvelopeIllustration /></div>
@@ -299,8 +414,8 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ screen, onNavigate, on
     return (
       <AuthLayout onBack={onBack} onHome={() => onNavigate('catalog')}>
         <div className="max-w-md w-full mx-auto text-center">
-          <h1 className="text-[23px] sm:text-[26px] font-extrabold text-[#241008]">Yangi parol o‘rnatish</h1>
-          <p className="text-[12.5px] text-[#6E5A4F] mt-1">Hisobingiz uchun yangi, xavfsiz parol yarating</p>
+          <h1 className="text-[23px] sm:text-[26px] font-extrabold text-[#241008]">{tr("Yangi parol o‘rnatish")}</h1>
+          <p className="text-[12.5px] text-[#6E5A4F] mt-1">{tr("Hisobingiz uchun yangi, xavfsiz parol yarating")}</p>
 
           <div className="mt-4 space-y-2.5 text-left">
             <div className="flex items-center gap-2.5 bg-[#F4E7DC] border border-[#E7D6C7] rounded-2xl px-3.5 py-3">
@@ -309,7 +424,7 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ screen, onNavigate, on
                 type={showPass ? 'text' : 'password'}
                 value={newPass}
                 onChange={(e) => setNewPass(e.target.value)}
-                placeholder="Yangi parol"
+                placeholder={tr("Yangi parol")}
                 className="w-full bg-transparent text-[13px] focus:outline-none min-w-0"
               />
               <button onClick={() => setShowPass(!showPass)} className="text-[#6E5A4F]">
@@ -323,7 +438,7 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ screen, onNavigate, on
                 type={showConfirm ? 'text' : 'password'}
                 value={confirmPass}
                 onChange={(e) => setConfirmPass(e.target.value)}
-                placeholder="Parolni tasdiqlang"
+                placeholder={tr("Parolni tasdiqlang")}
                 className="w-full bg-transparent text-[13px] focus:outline-none min-w-0"
               />
               <button onClick={() => setShowConfirm(!showConfirm)} className="text-[#6E5A4F]">
@@ -336,11 +451,11 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ screen, onNavigate, on
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div className="space-y-1 text-[11px]">
-                <div className="font-extrabold text-[12px] text-[#241008]">Parol talablari:</div>
+                <div className="font-extrabold text-[12px] text-[#241008]">{tr("Parol talablari:")}</div>
                 {[
-                  { ok: hasLen, text: 'Kamida 8 ta belgi' },
-                  { ok: hasLetter, text: 'Kamida bitta harf (A–Z, a–z)' },
-                  { ok: hasNum, text: 'Kamida bitta raqam (0–9)' },
+                  { ok: hasLen, text: tr("Kamida 8 ta belgi") },
+                  { ok: hasLetter, text: tr("Kamida bitta harf (A–Z, a–z)") },
+                  { ok: hasNum, text: tr("Kamida bitta raqam (0–9)") },
                   { ok: hasSpec, text: 'Maxsus belgi (masalan: !@#$%)' },
                 ].map((r) => (
                   <div key={r.text} className="flex items-center gap-1.5 text-[#3B2317]">
@@ -368,7 +483,7 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ screen, onNavigate, on
               onClick={() => onNavigate('login')}
               className="w-full py-3 rounded-full bg-[#FFFDF9] border border-[#8E3A17] text-[#241008] text-[13.5px] font-bold flex items-center justify-center gap-2"
             >
-              <ArrowLeft className="w-4 h-4" /> Tizimga kirish
+              <ArrowLeft className="w-4 h-4" /> {tr("Tizimga kirish")}
             </button>
           </div>
         </div>
@@ -384,7 +499,7 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ screen, onNavigate, on
     return (
       <AuthLayout onBack={onBack} onHome={() => onNavigate('catalog')}>
         <div className="max-w-md w-full mx-auto text-center">
-          <h1 className="text-[24px] sm:text-[26px] font-extrabold text-[#241008]">Tasdiqlash kodi</h1>
+          <h1 className="text-[24px] sm:text-[26px] font-extrabold text-[#241008]">{tr("Tasdiqlash kodi")}</h1>
           <p className="text-[12px] text-[#6E5A4F] mt-1">
             Email yoki telefon raqamingizga yuborilgan 6 xonali kodni kiriting
           </p>
@@ -411,12 +526,12 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ screen, onNavigate, on
                 <Mail className="w-4 h-4" />
               </span>
               <div className="min-w-0">
-                <div className="text-[10.5px] text-[#6E5A4F]">Kod yuborildi:</div>
+                <div className="text-[10.5px] text-[#6E5A4F]">{tr("Kod yuborildi:")}</div>
                 <div className="text-[12.5px] font-bold text-[#241008] truncate">ab*********@gmail.com</div>
               </div>
             </div>
             <button onClick={() => onNavigate('forgot-password')} className="text-[12px] font-semibold text-[#A54B23] shrink-0">
-              O‘zgartirish
+              {tr("O‘zgartirish")}
             </button>
           </div>
 
@@ -436,7 +551,7 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ screen, onNavigate, on
               onClick={onBack}
               className="w-full py-3 rounded-full bg-[#FFFDF9] border border-[#8E3A17] text-[#241008] text-[13.5px] font-bold flex items-center justify-center gap-2"
             >
-              <ArrowLeft className="w-4 h-4" /> Orqaga
+              <ArrowLeft className="w-4 h-4" /> {tr("Orqaga")}
             </button>
           </div>
         </div>

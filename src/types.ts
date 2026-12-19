@@ -62,9 +62,10 @@ export interface StoreProduct {
   id: string;
   name: string;
   subtitle: string;
-  category: 'Sofas' | 'Chairs' | 'Tables' | 'Storage' | 'Lighting' | 'Bedroom' | 'Dining';
-  uzCategory: 'Kreslolar' | 'Stollar' | 'Divanlar' | 'Yotoqlar' | 'Saqlash' | 'Yoritish';
+  category: 'Sofas' | 'Chairs' | 'Tables' | 'Storage' | 'Lighting' | 'Bedroom' | 'Dining' | 'Decor' | (string & {});
+  uzCategory: 'Kreslolar' | 'Stollar' | 'Divanlar' | 'Yotoqlar' | 'Saqlash' | 'Yoritish' | 'Dekor' | (string & {});
   savedGroup: 'Mebel' | 'Yoritish' | 'Dekor';
+  isFeatured?: boolean;
   price: number;
   oldPrice?: number;
   discountPercent?: number;
@@ -106,6 +107,15 @@ export interface UserAddress {
   isDefault?: boolean;
 }
 
+export interface CustomerOrderItem {
+  productId: string;
+  name: string;
+  subtitle: string;
+  price: number;
+  quantity: number;
+  image: string;
+}
+
 export interface CustomerOrder {
   id: string;
   date: string;
@@ -116,4 +126,129 @@ export interface CustomerOrder {
   image: string;
   colorName?: string;
   colorHex?: string;
+  items?: CustomerOrderItem[];
+  addressText?: string;
+  paymentLabel?: string;
+  shippingLabel?: string;
+  subtotalUsd?: number;
+  discountUsd?: number;
+  deliveryUsd?: number;
+  totalUsd?: number;
+  promoCode?: string;
+}
+
+export interface RegisteredUser {
+  id: string;
+  fullName: string;
+  phone: string;
+  email: string;
+  city: string;
+  gender: 'Erkak' | 'Ayol';
+  avatar: string;
+  registeredAt: string;
+}
+
+export interface RoomCategory {
+  id: string;
+  name: string;
+  count: string;
+  image: string;
+  filter: string;
+}
+
+export interface AdminProductItem {
+  id: number;
+  sku: string;
+  name: string;
+  category: string;
+  price: number;
+  stock: number;
+  status: 'Faol' | 'Nofaol';
+  image: string;
+  brand: string;
+  minStock: number;
+  storeProductId?: string;
+  discountPercent?: number;
+  description?: string;
+  isFeatured?: boolean;
+  isNew?: boolean;
+}
+
+export interface AdminCategoryItem {
+  id: number;
+  name: string;
+  slug: string;
+  description: string;
+  products: number;
+  status: 'Faol' | 'Nofaol';
+  image: string;
+  storeFilter?: string;
+}
+
+export interface AdminCustomerItem {
+  id: number;
+  cid: string;
+  name: string;
+  phone: string;
+  email: string;
+  orders: number;
+  total: string;
+  status: 'Faol' | 'Nofaol';
+  group: 'VIP' | 'Oddiy';
+  avatar: string;
+  address: string;
+  joined: string;
+  lastSeen: string;
+  avg: string;
+  rating: string;
+}
+
+export interface AdminOrderItem {
+  id: string;
+  customer: string;
+  phone: string;
+  email: string;
+  address: string;
+  total: string;
+  payment: string;
+  status: 'Bajarilgan' | 'Yetkazilmoqda' | 'Jarayonda' | 'Bekor qilingan';
+  date: string;
+  items?: CustomerOrderItem[];
+}
+
+export interface AdminPromoItem {
+  id: number;
+  code: string;
+  discount: string;
+  minOrder: string;
+  used: string;
+  expires: string;
+  status: 'Faol' | 'Yakunlangan';
+}
+
+export interface AdminInquiryItem {
+  id: number;
+  code: string;
+  customer: string;
+  avatar: string;
+  phone: string;
+  email: string;
+  topic: string;
+  message: string;
+  fullMessage: string;
+  reply: string;
+  priority: 'Yuqori' | 'O‘rtacha' | 'Past';
+  status: 'Yangi' | 'Ko‘rib chiqilmoqda' | 'Hal qilinmagan' | 'Yakunlangan';
+  date: string;
+}
+
+export interface CustomerNotificationItem {
+  id: string;
+  group: 'Buyurtmalar' | 'Aksiyalar' | 'Tizim';
+  iconType: string;
+  title: string;
+  body: string;
+  time: string;
+  unread: boolean;
+  thumb?: string;
 }

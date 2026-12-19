@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Layers, Monitor, Store, X, ChevronUp } from 'lucide-react';
+import { useAppPrefs } from '../i18n/AppPrefsContext';
 import type { AdminScreenId, AppMode, CustomerScreenId } from '../types';
 
 export const CUSTOMER_SCREEN_GROUPS: { group: string; items: { id: CustomerScreenId; label: string; ref: string }[] }[] = [
@@ -99,6 +100,7 @@ export const ScreenNavigator: React.FC<ScreenNavigatorProps> = ({
   adminScreen,
   setAdminScreen,
 }) => {
+  const { tr } = useAppPrefs();
   const [open, setOpen] = useState(false);
 
   const isAuth =
@@ -113,13 +115,13 @@ export const ScreenNavigator: React.FC<ScreenNavigatorProps> = ({
         <div className="w-[290px] sm:w-[390px] max-h-[74vh] bg-[#1E100A]/98 text-[#F9EFE7] border border-[#4D3022] rounded-2xl shadow-2xl overflow-hidden flex flex-col backdrop-blur-md animate-scale-in">
           <div className="px-4 py-3 border-b border-[#3A2216] flex items-center justify-between">
             <div>
-              <div className="text-sm font-bold text-white">Barcha bo‘limlar (55 ta ekran)</div>
-              <div className="text-[11px] text-[#C5AEA0]">Onlayn do‘kon va Admin panel</div>
+              <div className="text-sm font-bold text-white">{tr('Barcha bo‘limlar (55 ta ekran)')}</div>
+              <div className="text-[11px] text-[#C5AEA0]">{tr('Onlayn do‘kon va Admin panel')}</div>
             </div>
             <button
               onClick={() => setOpen(false)}
               className="p-1.5 rounded-lg hover:bg-white/10 text-[#C5AEA0]"
-              aria-label="Yopish"
+              aria-label={tr('Yopish')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -132,7 +134,7 @@ export const ScreenNavigator: React.FC<ScreenNavigatorProps> = ({
                 mode === 'customer' ? 'bg-[#A54B23] text-white' : 'bg-[#2E1A11] text-[#D8C4B6] hover:bg-[#3A2216]'
               }`}
             >
-              <Store className="w-3.5 h-3.5" /> Onlayn do‘kon
+              <Store className="w-3.5 h-3.5" /> {tr('Onlayn do‘kon')}
             </button>
             <button
               onClick={() => setMode('admin')}
@@ -140,7 +142,7 @@ export const ScreenNavigator: React.FC<ScreenNavigatorProps> = ({
                 mode === 'admin' ? 'bg-[#A54B23] text-white' : 'bg-[#2E1A11] text-[#D8C4B6] hover:bg-[#3A2216]'
               }`}
             >
-              <Monitor className="w-3.5 h-3.5" /> Admin Panel
+              <Monitor className="w-3.5 h-3.5" /> {tr('Admin Panel')}
             </button>
           </div>
 
@@ -149,7 +151,7 @@ export const ScreenNavigator: React.FC<ScreenNavigatorProps> = ({
               CUSTOMER_SCREEN_GROUPS.map((grp) => (
                 <div key={grp.group}>
                   <div className="text-[11px] font-bold uppercase tracking-wider text-[#C5AEA0] mb-1.5">
-                    {grp.group}
+                    {tr(grp.group)}
                   </div>
                   <div className="grid grid-cols-1 gap-1">
                     {grp.items.map((item) => {
@@ -167,7 +169,7 @@ export const ScreenNavigator: React.FC<ScreenNavigatorProps> = ({
                               : 'hover:bg-white/10 text-[#F2E5DC]'
                           }`}
                         >
-                          <span className="truncate">{item.label}</span>
+                          <span className="truncate">{tr(item.label)}</span>
                           <span className="text-[10px] opacity-65 shrink-0 ml-2">{item.ref}</span>
                         </button>
                       );
@@ -190,7 +192,7 @@ export const ScreenNavigator: React.FC<ScreenNavigatorProps> = ({
                         active ? 'bg-[#A54B23] text-white font-semibold' : 'hover:bg-white/10 text-[#F2E5DC]'
                       }`}
                     >
-                      <span className="truncate">{item.label}</span>
+                      <span className="truncate">{tr(item.label)}</span>
                       <span className="text-[10px] opacity-65 shrink-0 ml-2">{item.ref}</span>
                     </button>
                   );
@@ -210,12 +212,12 @@ export const ScreenNavigator: React.FC<ScreenNavigatorProps> = ({
           {mode === 'customer' ? (
             <>
               <Monitor className="w-3.5 h-3.5 text-[#F08C55]" />
-              <span>Admin Panel</span>
+              <span>{tr('Admin Panel')}</span>
             </>
           ) : (
             <>
               <Store className="w-3.5 h-3.5 text-[#F08C55]" />
-              <span>Do‘kon</span>
+              <span>{tr('Do‘kon')}</span>
             </>
           )}
         </button>
@@ -224,7 +226,7 @@ export const ScreenNavigator: React.FC<ScreenNavigatorProps> = ({
           className="px-2.5 sm:px-3 py-1.5 rounded-full bg-[#A54B23] hover:bg-[#8E3A17] text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition"
         >
           <Layers className="w-3.5 h-3.5" />
-          <span>Bo‘limlar</span>
+          <span>{tr('Bo‘limlar')}</span>
           <ChevronUp className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
       </div>

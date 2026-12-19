@@ -1,5 +1,44 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --ss-canvas: #FAF2EB;
+  --ss-surface: #FFFDF9;
+  --ss-soft: #F3E4D7;
+  --ss-border: #EADBD0;
+  --ss-text: #241008;
+  --ss-muted: #6E5A4F;
+  --ss-chart-grid: #EFE4DB;
+  --ss-chart-text: #7D695D;
+  --ss-donut-track: #F4ECE4;
+  --ss-map-bg: #F2EAE0;
+  --ss-map-park: #DAE5CA;
+  --ss-map-water: #C5DCE8;
+  --ss-map-grid: #E6DACD;
+  --ss-map-road: #FFFFFF;
+  --ss-map-stroke: #FDF8F3;
+}
+
+html[data-theme="dark"] {
+  --ss-canvas: #140B07;
+  --ss-surface: #22140D;
+  --ss-soft: #2E1B11;
+  --ss-border: #462B1D;
+  --ss-text: #F6ECE3;
+  --ss-muted: #B69B89;
+  --ss-chart-grid: #3B2316;
+  --ss-chart-text: #C3AB99;
+  --ss-donut-track: #351F14;
+  --ss-map-bg: #261710;
+  --ss-map-park: #263322;
+  --ss-map-water: #1E3240;
+  --ss-map-grid: #3B2418;
+  --ss-map-road: #4D3122;
+  --ss-map-stroke: #1B100A;
+  color-scheme: dark;
+}
+
 @theme {
   --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
   --color-espresso: #241008;
@@ -15,20 +54,29 @@
   html,
   body {
     font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
-    color: #241008;
-    background-color: #FAF2EB;
+    color: var(--ss-text);
+    background-color: var(--ss-canvas);
     overflow-x: clip;
     scroll-behavior: smooth;
+    transition: background-color 260ms ease, color 220ms ease;
   }
 
+  div,
+  header,
+  nav,
+  aside,
+  main,
+  footer,
+  section,
+  tr,
   button,
   a,
   input,
   select,
   textarea {
     transition:
-      background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
       color 200ms cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
       transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -293,4 +341,215 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* ================================================================
+   Flowing Warm Night Mode (Roasted Walnut + Espresso + Oat Cream)
+   ================================================================ */
+html[data-theme="dark"] .bg-\[\#FAF2EB\],
+html[data-theme="dark"] .bg-\[\#FDF8F3\] {
+  background-color: #140B07;
+}
+html[data-theme="dark"] .bg-\[\#FAF2EB\]\/95 {
+  background-color: rgba(24, 13, 8, 0.94);
+}
+html[data-theme="dark"] .bg-\[\#FAF2EB\]\/70 {
+  background-color: rgba(46, 27, 17, 0.72);
+}
+
+html[data-theme="dark"] .bg-\[\#FFFDF9\],
+html[data-theme="dark"] .bg-\[\#FFFDFB\] {
+  background-color: #22140D;
+}
+html[data-theme="dark"] .bg-\[\#FFFDF9\]\/95 {
+  background-color: rgba(34, 20, 13, 0.95);
+}
+html[data-theme="dark"] .bg-\[\#FFFDF9\]\/90 {
+  background-color: rgba(34, 20, 13, 0.90);
+}
+
+html[data-theme="dark"] .bg-\[\#F3E4D7\],
+html[data-theme="dark"] .bg-\[\#F3E5D8\],
+html[data-theme="dark"] .bg-\[\#F5E7DA\],
+html[data-theme="dark"] .bg-\[\#F5E6D9\],
+html[data-theme="dark"] .bg-\[\#F5E8DD\],
+html[data-theme="dark"] .bg-\[\#F6EAE0\],
+html[data-theme="dark"] .bg-\[\#F4E6DA\],
+html[data-theme="dark"] .bg-\[\#F4E7DC\],
+html[data-theme="dark"] .bg-\[\#EFE3D7\],
+html[data-theme="dark"] .bg-\[\#EFE2D5\],
+html[data-theme="dark"] .bg-\[\#F5EAE0\],
+html[data-theme="dark"] .bg-\[\#EADBD0\],
+html[data-theme="dark"] .bg-\[\#EAD9CA\],
+html[data-theme="dark"] .bg-\[\#EAD6C5\],
+html[data-theme="dark"] .bg-\[\#F3E7DC\] {
+  background-color: #2E1B11;
+}
+html[data-theme="dark"] .bg-\[\#F6EAE0\]\/70,
+html[data-theme="dark"] .bg-\[\#F5EAE0\]\/70 {
+  background-color: rgba(46, 27, 17, 0.72);
+}
+
+html[data-theme="dark"] .bg-\[\#FBEBE2\] {
+  background-color: rgba(165, 75, 35, 0.24);
+}
+html[data-theme="dark"] .bg-\[\#FBEBE2\]\/65 {
+  background-color: rgba(165, 75, 35, 0.22);
+}
+
+html[data-theme="dark"] .hover\:bg-\[\#FAF2EB\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#FAF2EB\]\/70:hover,
+html[data-theme="dark"] .hover\:bg-\[\#FAF2EB\]\/60:hover,
+html[data-theme="dark"] .hover\:bg-\[\#F3E4D7\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#F3E5D8\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#F6EAE0\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#EAD6C5\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#EAD7C6\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#EBD6C5\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#F6DCCB\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#EFE0D4\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#E2CEBD\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#FAF0E8\]:hover {
+  background-color: #3D2417;
+}
+
+/* Warm bronze borders & dividers */
+html[data-theme="dark"] .border-\[\#EADBD0\],
+html[data-theme="dark"] .border-\[\#EFE2D7\],
+html[data-theme="dark"] .border-\[\#E5D3C4\],
+html[data-theme="dark"] .border-\[\#E5D4C5\],
+html[data-theme="dark"] .border-\[\#F3E7DC\],
+html[data-theme="dark"] .border-\[\#F5EAE0\],
+html[data-theme="dark"] .border-\[\#DFC9B7\],
+html[data-theme="dark"] .border-\[\#E7D6C7\],
+html[data-theme="dark"] .border-\[\#E0CEC0\],
+html[data-theme="dark"] .border-\[\#E0CFC2\],
+html[data-theme="dark"] .border-\[\#D5C3B5\],
+html[data-theme="dark"] .border-\[\#EAD2C0\],
+html[data-theme="dark"] .border-\[\#C8B5A7\] {
+  border-color: #462B1D;
+}
+html[data-theme="dark"] .divide-\[\#F5EAE0\] > :not(:last-child),
+html[data-theme="dark"] .divide-\[\#F3E7DC\] > :not(:last-child),
+html[data-theme="dark"] .divide-\[\#F4EAE1\] > :not(:last-child),
+html[data-theme="dark"] .divide-\[\#EFE2D7\] > :not(:last-child) {
+  border-color: #3A2216;
+}
+
+/* Soft oat-cream text hierarchy */
+html[data-theme="dark"] .text-\[\#241008\],
+html[data-theme="dark"] .text-\[\#3B2317\],
+html[data-theme="dark"] .text-\[\#3E271C\] {
+  color: #F6ECE3;
+}
+html[data-theme="dark"] .bg-white.text-\[\#241008\],
+html[data-theme="dark"] .bg-white .text-\[\#241008\] {
+  color: #241008;
+}
+html[data-theme="dark"] .hover\:text-\[\#241008\]:hover {
+  color: #FFFFFF;
+}
+html[data-theme="dark"] .text-\[\#4E382C\],
+html[data-theme="dark"] .text-\[\#574033\],
+html[data-theme="dark"] .text-\[\#5B3623\],
+html[data-theme="dark"] .text-\[\#5B4539\] {
+  color: #D7C2B2;
+}
+html[data-theme="dark"] .text-\[\#6E5A4F\],
+html[data-theme="dark"] .text-\[\#7D685C\],
+html[data-theme="dark"] .text-\[\#8E7A6E\] {
+  color: #AA8F7D;
+}
+html[data-theme="dark"] .placeholder-\[\#8E7A6E\]::placeholder,
+html[data-theme="dark"] .placeholder-\[\#6E5A4F\]::placeholder {
+  color: #9C816F;
+}
+
+/* Luminous warm terracotta links & prices on dark espresso */
+html[data-theme="dark"] .text-\[\#A54B23\],
+html[data-theme="dark"] .text-\[\#8E3A17\],
+html[data-theme="dark"] .text-\[\#8E4B2B\],
+html[data-theme="dark"] .text-\[\#C94B18\],
+html[data-theme="dark"] .text-\[\#C45626\],
+html[data-theme="dark"] .text-\[\#D9531E\] {
+  color: #E58253;
+}
+html[data-theme="dark"] .hover\:text-\[\#A54B23\]:hover {
+  color: #F29C72;
+}
+
+/* Dark-surface jewel status badges */
+html[data-theme="dark"] .bg-\[\#DCFCE7\],
+html[data-theme="dark"] .bg-\[\#E1F7E7\],
+html[data-theme="dark"] .bg-\[\#E5F6E3\] {
+  background-color: rgba(22, 163, 74, 0.2);
+}
+html[data-theme="dark"] .text-\[\#15803D\] {
+  color: #86EFAC;
+}
+
+html[data-theme="dark"] .bg-\[\#FEE2E2\],
+html[data-theme="dark"] .bg-\[\#FEE2E2\]\/70,
+html[data-theme="dark"] .bg-\[\#FDE4DF\],
+html[data-theme="dark"] .bg-\[\#FDEEEB\] {
+  background-color: rgba(220, 38, 38, 0.22);
+}
+html[data-theme="dark"] .border-\[\#FECACA\],
+html[data-theme="dark"] .border-\[\#C3E6BF\] {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+html[data-theme="dark"] .text-\[\#C82828\],
+html[data-theme="dark"] .text-\[\#D92D20\],
+html[data-theme="dark"] .text-\[\#C93B2B\] {
+  color: #FCA5A5;
+}
+
+html[data-theme="dark"] .bg-\[\#FEF0D7\] {
+  background-color: rgba(217, 119, 6, 0.22);
+}
+html[data-theme="dark"] .text-\[\#C26D13\] {
+  color: #FCD34D;
+}
+
+html[data-theme="dark"] .bg-\[\#DCEAFE\],
+html[data-theme="dark"] .bg-\[\#E3EEFF\] {
+  background-color: rgba(37, 99, 235, 0.22);
+}
+html[data-theme="dark"] .text-\[\#1D63D8\] {
+  color: #93C5FD;
+}
+
+html[data-theme="dark"] .bg-\[\#EFE7FE\],
+html[data-theme="dark"] .bg-\[\#EFE6FD\] {
+  background-color: rgba(124, 58, 237, 0.22);
+}
+html[data-theme="dark"] .text-\[\#7C3AED\] {
+  color: #D8B4FE;
+}
+
+/* Floating photo overlay pills & dark espresso CTAs in night mode */
+html[data-theme="dark"] button.bg-white\/90,
+html[data-theme="dark"] button.bg-white\/95,
+html[data-theme="dark"] .bg-white\/90,
+html[data-theme="dark"] .bg-white\/95 {
+  background-color: rgba(34, 20, 13, 0.88);
+  color: #F6ECE3;
+  border-color: rgba(246, 236, 227, 0.16);
+}
+html[data-theme="dark"] button.bg-white\/90:hover,
+html[data-theme="dark"] button.bg-white\/95:hover {
+  background-color: #2E1B11;
+}
+html[data-theme="dark"] button.bg-\[\#241008\],
+html[data-theme="dark"] span.bg-\[\#241008\] {
+  background-color: #A54B23;
+  color: #FFFDF9;
+}
+
+/* Night mode warm scrollbar */
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #5B3826;
+}
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: #C96234;
 }

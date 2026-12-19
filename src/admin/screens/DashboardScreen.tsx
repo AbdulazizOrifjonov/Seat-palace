@@ -12,17 +12,20 @@ import {
   Wallet,
 } from 'lucide-react';
 import {
-  DASHBOARD_RECENT_ORDERS,
   DASHBOARD_SALES_DATA,
   TOP_SELLING_PRODUCTS,
 } from '../../data/adminData';
 import { DonutChart, SmoothAreaChart } from '../../components/Charts';
 import type { AdminScreenId } from '../../types';
 import { AdminStatusPill } from '../AdminShell';
+import { useAppPrefs } from '../../i18n/AppPrefsContext';
+import { useStore } from '../../context/StoreContext';
 
 export const DashboardScreen: React.FC<{ onNavigate: (s: AdminScreenId) => void }> = ({
   onNavigate,
 }) => {
+  const { tr } = useAppPrefs();
+  const { adminOrders, setSelectedAdminOrderId } = useStore();
   const [range, setRange] = useState<'Oxirgi 15 kun' | 'Oxirgi 30 kun'>('Oxirgi 15 kun');
 
   return (
@@ -37,14 +40,14 @@ export const DashboardScreen: React.FC<{ onNavigate: (s: AdminScreenId) => void 
             <ShoppingCart className="w-6 h-6" />
           </div>
           <div>
-            <div className="text-[12px] text-[#6E5A4F] font-medium">Jami buyurtmalar</div>
+            <div className="text-[12px] text-[#6E5A4F] font-medium">{tr("Jami buyurtmalar")}</div>
             <div className="flex items-center gap-2 mt-0.5">
               <span className="text-[22px] font-extrabold tabular-nums">1,248</span>
               <span className="px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold">
                 ↑ +12%
               </span>
             </div>
-            <div className="text-[11px] text-[#7D685C] mt-0.5">O‘tgan oyga nisbatan</div>
+            <div className="text-[11px] text-[#7D685C] mt-0.5">{tr("O‘tgan oyga nisbatan")}</div>
           </div>
         </div>
 
@@ -56,10 +59,10 @@ export const DashboardScreen: React.FC<{ onNavigate: (s: AdminScreenId) => void 
             <Wallet className="w-6 h-6" />
           </div>
           <div className="min-w-0">
-            <div className="text-[12px] text-[#6E5A4F] font-medium">Umumiy daromad</div>
+            <div className="text-[12px] text-[#6E5A4F] font-medium">{tr("Umumiy daromad")}</div>
             <div className="text-[20px] font-extrabold tabular-nums truncate">432,600,000 so‘m</div>
             <div className="flex items-center gap-2 mt-0.5">
-              <span className="text-[11px] text-[#7D685C]">O‘tgan oyga nisbatan</span>
+              <span className="text-[11px] text-[#7D685C]">{tr("O‘tgan oyga nisbatan")}</span>
               <span className="px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold">
                 ↑ +18%
               </span>
@@ -75,14 +78,14 @@ export const DashboardScreen: React.FC<{ onNavigate: (s: AdminScreenId) => void 
             <Users className="w-6 h-6" />
           </div>
           <div>
-            <div className="text-[12px] text-[#6E5A4F] font-medium">Jami mijozlar</div>
+            <div className="text-[12px] text-[#6E5A4F] font-medium">{tr("Jami mijozlar")}</div>
             <div className="flex items-center gap-2 mt-0.5">
               <span className="text-[22px] font-extrabold tabular-nums">8,420</span>
               <span className="px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold">
                 ↑ +9%
               </span>
             </div>
-            <div className="text-[11px] text-[#7D685C] mt-0.5">O‘tgan oyga nisbatan</div>
+            <div className="text-[11px] text-[#7D685C] mt-0.5">{tr("O‘tgan oyga nisbatan")}</div>
           </div>
         </div>
 
@@ -94,14 +97,14 @@ export const DashboardScreen: React.FC<{ onNavigate: (s: AdminScreenId) => void 
             <Box className="w-6 h-6" />
           </div>
           <div>
-            <div className="text-[12px] text-[#6E5A4F] font-medium">Mahsulotlar soni</div>
+            <div className="text-[12px] text-[#6E5A4F] font-medium">{tr("Mahsulotlar soni")}</div>
             <div className="flex items-center gap-2 mt-0.5">
               <span className="text-[22px] font-extrabold tabular-nums">1,356</span>
               <span className="px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold">
                 ↑ +6%
               </span>
             </div>
-            <div className="text-[11px] text-[#7D685C] mt-0.5">O‘tgan oyga nisbatan</div>
+            <div className="text-[11px] text-[#7D685C] mt-0.5">{tr("O‘tgan oyga nisbatan")}</div>
           </div>
         </div>
       </div>
@@ -111,7 +114,7 @@ export const DashboardScreen: React.FC<{ onNavigate: (s: AdminScreenId) => void 
         <div className="lg:col-span-7 bg-[#FFFDFB] border border-[#EADBD0] rounded-2xl p-3 sm:p-4 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div className="flex items-center gap-2 text-[14px] sm:text-[15px] font-extrabold">
-              <BarChart2 className="w-4 h-4 text-[#A54B23]" /> Sotuvlar dinamikasi
+              <BarChart2 className="w-4 h-4 text-[#A54B23]" /> {tr("Sotuvlar dinamikasi")}
             </div>
             <button
               onClick={() =>
@@ -132,16 +135,16 @@ export const DashboardScreen: React.FC<{ onNavigate: (s: AdminScreenId) => void 
         </div>
 
         <div className="lg:col-span-5 bg-[#FFFDFB] border border-[#EADBD0] rounded-2xl p-3 sm:p-4 flex flex-col justify-between min-w-0">
-          <div className="text-[14px] sm:text-[15px] font-extrabold mb-2">Buyurtmalar holati</div>
+          <div className="text-[14px] sm:text-[15px] font-extrabold mb-2">{tr("Buyurtmalar holati")}</div>
           <DonutChart
             centerTop="1,248"
-            centerSub="Jami"
+            centerSub={tr("Jami")}
             size={155}
             segments={[
-              { label: 'Bajarildi', value: '820 (65.7%)', percent: 65.7, color: '#45B83E' },
-              { label: 'Jarayonda', value: '244 (19.6%)', percent: 19.6, color: '#F59E0B' },
-              { label: 'Yetkazilmoqda', value: '128 (10.3%)', percent: 10.3, color: '#3B82F6' },
-              { label: 'Bekor qilindi', value: '56 (4.5%)', percent: 4.5, color: '#EF4444' },
+              { label: tr("Bajarildi"), value: '820 (65.7%)', percent: 65.7, color: '#45B83E' },
+              { label: tr("Jarayonda"), value: '244 (19.6%)', percent: 19.6, color: '#F59E0B' },
+              { label: tr("Yetkazilmoqda"), value: '128 (10.3%)', percent: 10.3, color: '#3B82F6' },
+              { label: tr("Bekor qilindi"), value: '56 (4.5%)', percent: 4.5, color: '#EF4444' },
             ]}
           />
         </div>
@@ -152,13 +155,13 @@ export const DashboardScreen: React.FC<{ onNavigate: (s: AdminScreenId) => void 
         <div className="lg:col-span-8 bg-[#FFFDFB] border border-[#EADBD0] rounded-2xl p-3 sm:p-4 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2 text-[14px] sm:text-[15px] font-extrabold">
-              <ShoppingBag className="w-4 h-4 text-[#A54B23]" /> So‘nggi buyurtmalar
+              <ShoppingBag className="w-4 h-4 text-[#A54B23]" /> {tr("So‘nggi buyurtmalar")}
             </div>
             <button
               onClick={() => onNavigate('orders')}
               className="text-[12px] font-bold text-[#A54B23] flex items-center gap-1 hover:underline"
             >
-              Barchasini ko‘rish <ArrowRight className="w-3.5 h-3.5" />
+              {tr("Barchasini ko‘rish")} <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
           <div className="overflow-x-auto">
@@ -166,39 +169,43 @@ export const DashboardScreen: React.FC<{ onNavigate: (s: AdminScreenId) => void 
               <thead>
                 <tr className="border-b border-[#EFE2D7] text-[#6E5A4F] text-[11.5px]">
                   <th className="pb-2 font-semibold">#</th>
-                  <th className="pb-2 font-semibold">Mijoz</th>
-                  <th className="pb-2 font-semibold">Mahsulot</th>
-                  <th className="pb-2 font-semibold">Summa</th>
-                  <th className="pb-2 font-semibold">Holat</th>
-                  <th className="pb-2 font-semibold">Sana</th>
+                  <th className="pb-2 font-semibold">{tr("Mijoz")}</th>
+                  <th className="pb-2 font-semibold">{tr("Mahsulot")}</th>
+                  <th className="pb-2 font-semibold">{tr("Summa")}</th>
+                  <th className="pb-2 font-semibold">{tr("Holat")}</th>
+                  <th className="pb-2 font-semibold">{tr("Sana")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F5EAE0]">
-                {DASHBOARD_RECENT_ORDERS.map((row) => (
+                {adminOrders.slice(0, 5).map((row) => (
                   <tr
                     key={row.id}
-                    onClick={() => onNavigate('order-details')}
+                    onClick={() => {
+                      setSelectedAdminOrderId(row.id);
+                      onNavigate('order-details');
+                    }}
                     className="hover:bg-[#FAF2EB]/70 cursor-pointer transition"
                   >
                     <td className="py-2.5 font-bold text-[#241008]">{row.id}</td>
                     <td className="py-2.5">
                       <div className="flex items-center gap-2">
-                        <span
-                          className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0"
-                          style={{ backgroundColor: row.avatarBg, color: row.avatarText }}
-                        >
-                          {row.initial}
+                        <span className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 bg-[#FDE8D7] text-[#A54B23]">
+                          {row.customer.charAt(0).toUpperCase()}
                         </span>
                         <span className="font-semibold text-[#241008] whitespace-nowrap">{row.customer}</span>
                       </div>
                     </td>
                     <td className="py-2.5">
                       <div className="flex items-center gap-2">
-                        <img src={row.image} alt="" className="w-8 h-6 rounded object-cover shrink-0" />
-                        <span className="whitespace-nowrap">{row.product}</span>
+                        <img
+                          src={row.items?.[0]?.image || '/assets/cat_living.jpg'}
+                          alt=""
+                          className="w-8 h-6 rounded object-cover shrink-0"
+                        />
+                        <span className="whitespace-nowrap">{tr(row.items?.[0]?.name || 'Lounge kreslo')}</span>
                       </div>
                     </td>
-                    <td className="py-2.5 font-bold tabular-nums whitespace-nowrap">{row.amount}</td>
+                    <td className="py-2.5 font-bold tabular-nums whitespace-nowrap">{tr(row.total)}</td>
                     <td className="py-2.5">
                       <AdminStatusPill status={row.status} />
                     </td>
@@ -212,7 +219,7 @@ export const DashboardScreen: React.FC<{ onNavigate: (s: AdminScreenId) => void 
 
         <div className="lg:col-span-4 bg-[#FFFDFB] border border-[#EADBD0] rounded-2xl p-3 sm:p-4 min-w-0">
           <div className="flex items-center gap-2 text-[15px] font-extrabold mb-3">
-            <Flame className="w-4 h-4 text-[#D9531E]" /> Eng ko‘p sotilgan mahsulotlar
+            <Flame className="w-4 h-4 text-[#D9531E]" /> {tr("Eng ko‘p sotilgan mahsulotlar")}
           </div>
           <div className="space-y-3">
             {TOP_SELLING_PRODUCTS.map((p, idx) => (
@@ -230,10 +237,10 @@ export const DashboardScreen: React.FC<{ onNavigate: (s: AdminScreenId) => void 
                     {p.rank}
                   </span>
                   <img src={p.image} alt={p.name} className="w-11 h-9 rounded-lg object-cover shrink-0" />
-                  <span className="text-[13px] font-bold truncate">{p.name}</span>
+                  <span className="text-[13px] font-bold truncate">{tr(p.name)}</span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-[13px] font-extrabold tabular-nums">{p.sold}</span>
+                  <span className="text-[13px] font-extrabold tabular-nums">{tr(p.sold)}</span>
                   <ChevronRight className="w-4 h-4 text-[#8E7A6E]" />
                 </div>
               </div>

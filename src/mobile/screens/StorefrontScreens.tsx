@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Archive,
   Armchair,
   Award,
+  BedDouble,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
@@ -30,18 +31,21 @@ import {
   ShoppingCart,
   SlidersHorizontal,
   Sofa,
+  Sparkles,
   Star,
   Store,
   Target,
   Trash2,
   Truck,
   Users,
+  Utensils,
   X,
 } from 'lucide-react';
-import { ROOM_CATEGORIES, STORE_PRODUCTS } from '../../data/storeData';
 import { TashkentMapSVG } from '../../components/BrandIcons';
 import type { CustomerScreenId, StoreProduct } from '../../types';
 import { MobilePageHeader } from '../MobileShell';
+import { useAppPrefs } from '../../i18n/AppPrefsContext';
+import { useStore } from '../../context/StoreContext';
 
 interface StorefrontProps {
   screen: CustomerScreenId;
@@ -54,6 +58,7 @@ interface StorefrontProps {
   onAddToCart: (id: string, qty?: number) => void;
   globalSearch?: string;
   onClearGlobalSearch?: () => void;
+  onToast?: (t: string) => void;
 }
 
 const ProductGridCard: React.FC<{
@@ -79,6 +84,7 @@ const ProductGridCard: React.FC<{
   viewMode = 'grid',
   staggerIndex,
 }) => {
+  const { tr } = useAppPrefs();
   const staggerStyle =
     staggerIndex !== undefined
       ? ({ '--stagger-i': Math.min(staggerIndex, 10) } as React.CSSProperties)
@@ -130,7 +136,7 @@ const ProductGridCard: React.FC<{
           <button
             onClick={onToggleFav}
             className="w-9 h-9 rounded-full bg-[#F6EAE0] hover:bg-[#EAD7C6] active:scale-95 flex items-center justify-center transition"
-            aria-label="Sevimliga qo'shish"
+            aria-label={tr("Sevimliga qo'shish")}
           >
             <Heart className={`w-4 h-4 transition-colors ${isFav ? 'fill-[#A54B23] text-[#A54B23] animate-heart-beat' : 'text-[#241008]'}`} />
           </button>
@@ -139,7 +145,7 @@ const ProductGridCard: React.FC<{
             className="px-3.5 h-9 rounded-xl bg-[#A54B23] hover:bg-[#8E3A17] text-white text-xs font-bold flex items-center gap-1.5 transition active:scale-95"
           >
             <ShoppingCart className="w-4 h-4" />
-            <span className="hidden sm:inline">Savatchaga</span>
+            <span className="hidden sm:inline">{tr("Savatchaga")}</span>
           </button>
         </div>
       </div>
@@ -175,7 +181,7 @@ const ProductGridCard: React.FC<{
             onToggleFav();
           }}
           className="absolute top-2 right-2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-sm hover:scale-110 active:scale-95 transition"
-          aria-label="Sevimliga qo'shish"
+          aria-label={tr("Sevimliga qo'shish")}
         >
           <Heart className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-colors ${isFav ? 'fill-[#A54B23] text-[#A54B23] animate-heart-beat' : 'text-[#241008]'}`} />
         </button>
@@ -226,8 +232,12 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
   onAddToCart,
   globalSearch = '',
   onClearGlobalSearch,
+  onToast,
 }) => {
-  const [catalogTab, setCatalogTab] = useState<'All Products' | 'Sofas' | 'Chairs' | 'Tables' | 'Storage'>('All Products');
+  const { tr } = useAppPrefs();
+  const { storeProducts, roomCategories, submitContactInquiry, currentUser } = useStore();
+  const [catalogTab, setCatalogTab] = useState<string>('All Products');
+  const [sortMode, setSortMode] = useState<'popular' | 'price-asc' | 'price-desc' | 'rating'>('popular');
   const [searchQuery, setSearchQuery] = useState('Sofa');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [activeSlide, setActiveSlide] = useState(0);
@@ -235,10 +245,50 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
   const [selectedMaterial, setSelectedMaterial] = useState(0);
   const [descOpen, setDescOpen] = useState(true);
   const [qty, setQty] = useState(1);
-  const [newTab, setNewTab] = useState<'Barchasi' | 'Kreslolar' | 'Stollar' | 'Divanlar' | 'Yotoqlar'>('Barchasi');
-  const [discountTab, setDiscountTab] = useState<'Barchasi' | 'Kreslolar' | 'Stollar' | 'Divanlar' | 'Yotoqlar'>('Barchasi');
+  const [newTab, setNewTab] = useState<
+    'Barchasi' | 'Kreslolar' | 'Stollar' | 'Divanlar' | 'Yotoqlar' | 'Saqlash' | 'Yoritish' | 'Dekor'
+  >('Barchasi');
+  const [discountTab, setDiscountTab] = useState<
+    'Barchasi' | 'Kreslolar' | 'Stollar' | 'Divanlar' | 'Yotoqlar' | 'Saqlash' | 'Yoritish' | 'Dekor'
+  >('Barchasi');
   const [copiedPromo, setCopiedPromo] = useState(false);
   const [compareIds, setCompareIds] = useState<string[]>(['lounge-armchair', 'vale-coffee-table', 'modern-sofa']);
+  const [comparePickerOpen, setComparePickerOpen] = useState(false);
+  const [contactName, setContactName] = useState(currentUser?.fullName || '');
+  const [contactPhone, setContactPhone] = useState(currentUser?.phone || '+998 ');
+  const [contactMsg, setContactMsg] = useState('');
+
+  useEffect(() => {
+    if (globalSearch.trim()) {
+      setSearchQuery(globalSearch);
+    }
+  }, [globalSearch]);
+
+  useEffect(() => {
+    if (currentUser) {
+      setContactName(currentUser.fullName);
+      setContactPhone(currentUser.phone);
+    }
+  }, [currentUser]);
+
+  const sortProducts = (list: StoreProduct[]) => {
+    if (sortMode === 'price-asc') return [...list].sort((a, b) => a.price - b.price);
+    if (sortMode === 'price-desc') return [...list].sort((a, b) => b.price - a.price);
+    if (sortMode === 'rating') return [...list].sort((a, b) => b.rating - a.rating);
+    return list;
+  };
+  const cycleSort = () =>
+    setSortMode((m) =>
+      m === 'popular' ? 'price-asc' : m === 'price-asc' ? 'price-desc' : m === 'price-desc' ? 'rating' : 'popular'
+    );
+  const sortLabel =
+    sortMode === 'price-asc'
+      ? tr('Arzonidan qimmatiga')
+      : sortMode === 'price-desc'
+      ? tr('Qimmatidan arzoniga')
+      : sortMode === 'rating'
+      ? tr('Eng yuqori reyting')
+      : tr('Sort: Mashhurlar');
 
   const q = globalSearch.trim().toLowerCase();
   const matchesGlobal = (p: StoreProduct) =>
@@ -253,14 +303,14 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
     q ? (
       <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-[#FFFDF9] border border-[#E5D3C4] text-[12.5px] animate-scale-in">
         <span className="font-semibold text-[#241008]">
-          Qidiruv: <strong className="text-[#A54B23]">“{globalSearch.trim()}”</strong> — {count} ta natija
+          {tr('Qidiruv:')} <strong className="text-[#A54B23]">“{globalSearch.trim()}”</strong> — {count} {tr('ta natija')}
         </span>
         {onClearGlobalSearch && (
           <button
             onClick={onClearGlobalSearch}
             className="px-2.5 py-1 rounded-full bg-[#F3E4D7] hover:bg-[#EAD6C5] text-[#241008] text-[11.5px] font-bold flex items-center gap-1 transition"
           >
-            <X className="w-3 h-3" /> Tozalash
+            <X className="w-3 h-3" /> {tr("Tozalash")}
           </button>
         )}
       </div>
@@ -268,10 +318,30 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
 
   // 00 -> Bosh sahifa (Dedicated Home Page)
   if (screen === 'home') {
-    const featured = q ? STORE_PRODUCTS.filter(matchesGlobal) : STORE_PRODUCTS.slice(0, 10);
+    const featuredIds = [
+      'lounge-armchair',
+      'arch-walnut-bookcase',
+      'milano-dining-set',
+      'soleil-walnut-vanity',
+      'modena-sofa',
+      'cognac-bar-stools',
+      'executive-cognac-chair',
+      'norden-entry-bench',
+      'verona-outdoor-sofa',
+      'bologna-velvet-loveseat',
+      'sienna-travertine-lamp',
+      'artisan-ceramic-decor',
+      'aura-fluted-nightstand',
+      'nesting-travertine-tables',
+      'era-bed',
+    ];
+    const customNewest = storeProducts.filter((p) => p.id.startsWith('custom-') || p.id.startsWith('copy-'));
+    const curatedList = featuredIds.map((id) => storeProducts.find((p) => p.id === id)!).filter(Boolean);
+    const mergedFeatured = [...customNewest, ...curatedList.filter((c) => !customNewest.some((n) => n.id === c.id))].slice(0, 15);
+    const featured = q ? storeProducts.filter(matchesGlobal) : mergedFeatured;
     const homeCats = q
-      ? ROOM_CATEGORIES.filter((c) => c.name.toLowerCase().includes(q))
-      : ROOM_CATEGORIES.slice(0, 5);
+      ? roomCategories.filter((c) => c.name.toLowerCase().includes(q))
+      : roomCategories.slice(0, 5);
     return (
       <div className="pb-8">
         <div className="max-w-[1680px] mx-auto px-3 sm:px-6 xl:px-10 pt-4 sm:pt-6 space-y-6">
@@ -282,23 +352,23 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
                 Seat &amp; Space • Yangi 2026 kolleksiyasi
               </span>
               <h1 className="text-[24px] sm:text-[34px] xl:text-[42px] font-extrabold leading-tight tracking-tight">
-                Uy va ofis uchun zamonaviy mebellar
+                {tr("Uy va ofis uchun zamonaviy mebellar")}
               </h1>
               <p className="text-[12.5px] sm:text-[14.5px] text-white/85 max-w-xl leading-relaxed">
-                Tabiiy yog‘och, boucle va premium matolardan tayyorlangan dizaynerlik kreslo, divan va stollari. 24–36 oy rasmiy kafolat va tezkor yetkazib berish.
+                {tr("Tabiiy yog‘och, boucle va premium matolardan tayyorlangan dizaynerlik kreslo, divan va stollari. 24–36 oy rasmiy kafolat va tezkor yetkazib berish.")}
               </p>
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <button
                   onClick={() => onNavigate('catalog')}
                   className="px-5 py-2.5 rounded-full bg-white text-[#241008] text-[13px] font-extrabold hover:bg-[#FAF2EB] transition flex items-center gap-1.5 shadow"
                 >
-                  Katalogni ko‘rish <ChevronRight className="w-4 h-4" />
+                  {tr("Katalogni ko‘rish")} <ChevronRight className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => onNavigate('discounts')}
                   className="px-5 py-2.5 rounded-full bg-[#A54B23] hover:bg-[#8E3A17] border border-white/25 text-white text-[13px] font-bold transition"
                 >
-                  Chegirmalar -40%
+                  {tr("Chegirmalar -40%")}
                 </button>
               </div>
             </div>
@@ -324,21 +394,24 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
             <section className="space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-[18px] sm:text-[22px] font-extrabold text-[#241008]">Kategoriyalar bo‘yicha xarid qiling</h2>
-                  <p className="text-[12px] text-[#6E5A4F]">Xonangizga mos uslubni tanlang</p>
+                  <h2 className="text-[18px] sm:text-[22px] font-extrabold text-[#241008]">{tr("Kategoriyalar bo‘yicha xarid qiling")}</h2>
+                  <p className="text-[12px] text-[#6E5A4F]">{tr("Xonangizga mos uslubni tanlang")}</p>
                 </div>
                 <button
                   onClick={() => onNavigate('category')}
                   className="text-[12.5px] font-bold text-[#A54B23] flex items-center gap-1 hover:underline"
                 >
-                  Barchasi <ChevronRight className="w-4 h-4" />
+                  {tr("Barchasi")} <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
               <div className="grid grid-cols-1 min-[340px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
                 {homeCats.map((cat, idx) => (
                   <button
                     key={cat.id}
-                    onClick={() => onNavigate('catalog')}
+                    onClick={() => {
+                      setCatalogTab(cat.filter as typeof catalogTab);
+                      onNavigate('catalog');
+                    }}
                     style={{ '--stagger-i': idx } as React.CSSProperties}
                     className="animate-stagger bg-[#FFFDF9] rounded-[18px] p-2.5 shadow-sm border border-[#EFE2D7] hover:border-[#A54B23]/40 hover:-translate-y-1.5 hover:shadow-md text-left group transition-all duration-300"
                   >
@@ -347,8 +420,8 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
                     </div>
                     <div className="pt-2 flex items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="text-[13.5px] font-extrabold text-[#241008] truncate">{cat.name}</div>
-                        <div className="text-[11px] text-[#7D685C]">{cat.count}</div>
+                        <div className="text-[13.5px] font-extrabold text-[#241008] truncate">{tr(cat.name)}</div>
+                        <div className="text-[11px] text-[#7D685C]">{tr(cat.count)}</div>
                       </div>
                       <span className="w-7 h-7 rounded-full bg-[#F5E7DA] group-hover:bg-[#A54B23] group-hover:text-white flex items-center justify-center shrink-0 transition">
                         <ChevronRight className="w-4 h-4" />
@@ -365,29 +438,29 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-[18px] sm:text-[22px] font-extrabold text-[#241008]">
-                  {q ? 'Topilgan mahsulotlar' : 'Mashhur mahsulotlar'}
+                  {q ? tr('Topilgan mahsulotlar') : tr('Mashhur mahsulotlar')}
                 </h2>
                 <p className="text-[12px] text-[#6E5A4F]">
-                  {q ? `“${globalSearch.trim()}” bo‘yicha natijalar` : 'Mijozlarimiz eng ko‘p tanlayotgan modellar'}
+                  {q ? `“${globalSearch.trim()}”` : tr('Mijozlarimiz eng ko‘p tanlayotgan modellar')}
                 </p>
               </div>
               <button
                 onClick={() => onNavigate('catalog')}
                 className="text-[12.5px] font-bold text-[#A54B23] flex items-center gap-1 hover:underline"
               >
-                Katalogga o‘tish <ChevronRight className="w-4 h-4" />
+                {tr("Katalogga o‘tish")} <ChevronRight className="w-4 h-4" />
               </button>
             </div>
             {featured.length === 0 ? (
               <div className="bg-[#FFFDF9] border border-[#EADBD0] rounded-2xl p-8 text-center space-y-2">
-                <div className="text-[14px] font-bold text-[#241008]">Mos mahsulot topilmadi</div>
-                <p className="text-[12px] text-[#7D685C]">Boshqa nom bilan qidirib ko‘ring yoki qidiruvni tozalang.</p>
+                <div className="text-[14px] font-bold text-[#241008]">{tr("Mos mahsulot topilmadi")}</div>
+                <p className="text-[12px] text-[#7D685C]">{tr("Boshqa nom bilan qidirib ko‘ring yoki qidiruvni tozalang.")}</p>
                 {onClearGlobalSearch && (
                   <button
                     onClick={onClearGlobalSearch}
                     className="mt-2 px-4 py-2 rounded-full bg-[#A54B23] text-white text-[12px] font-bold"
                   >
-                    Barchasini ko‘rsatish
+                    {tr("Barchasini ko‘rsatish")}
                   </button>
                 )}
               </div>
@@ -398,7 +471,7 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
                     key={prod.id}
                     staggerIndex={idx}
                     product={prod}
-                    badgeText={prod.discountPercent ? `-${prod.discountPercent}%` : prod.isNew ? 'Yangi' : undefined}
+                    badgeText={prod.discountPercent ? `-${prod.discountPercent}%` : prod.isNew ? tr('Yangi') : undefined}
                     badgeColor={prod.discountPercent ? 'red' : 'terracotta'}
                     showOldPrice={Boolean(prod.oldPrice)}
                     isFav={favorites.includes(prod.id)}
@@ -420,31 +493,44 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
 
   // 01 -> Catalog
   if (screen === 'catalog') {
-    const catTabs = [
-      { key: 'All Products' as const, icon: LayoutGrid },
-      { key: 'Sofas' as const, icon: Sofa },
-      { key: 'Chairs' as const, icon: Armchair },
-      { key: 'Tables' as const, icon: LampFloor },
-      { key: 'Storage' as const, icon: Archive },
+    const baseTabs = [
+      { key: 'All Products', icon: LayoutGrid },
+      { key: 'Sofas', icon: Sofa },
+      { key: 'Chairs', icon: Armchair },
+      { key: 'Tables', icon: LampFloor },
+      { key: 'Dining', icon: Utensils },
+      { key: 'Bedroom', icon: BedDouble },
+      { key: 'Storage', icon: Archive },
+      { key: 'Lighting', icon: LampFloor },
+      { key: 'Decor', icon: Sparkles },
     ];
-    const filtered = (
-      catalogTab === 'All Products'
-        ? STORE_PRODUCTS
-        : STORE_PRODUCTS.filter((p) => p.category === catalogTab)
-    ).filter(matchesGlobal);
+    const extraFilters = Array.from(
+      new Set(
+        roomCategories
+          .map((rc) => rc.filter)
+          .filter((f) => !baseTabs.some((bt) => bt.key === f))
+      )
+    ).map((f) => ({ key: f, icon: LayoutGrid }));
+    const catTabs = [...baseTabs, ...extraFilters];
+    const filtered = sortProducts(
+      (catalogTab === 'All Products'
+        ? storeProducts
+        : storeProducts.filter((p) => p.category === catalogTab || p.uzCategory === catalogTab)
+      ).filter(matchesGlobal)
+    );
 
     return (
       <div className="pb-6">
         <MobilePageHeader
-          title="Catalog"
-          subtitle="Barcha mahsulotlar"
+          title={tr("Catalog")}
+          subtitle={tr("Barcha mahsulotlar")}
           onBack={onBack}
           rightSlot={
             <button
               onClick={() => onNavigate('compare')}
               className="px-3 py-1.5 rounded-full bg-[#F3E5D8] hover:bg-[#EAD6C5] text-[12px] font-bold text-[#A54B23] transition"
             >
-              Taqqoslash
+              {tr("Taqqoslash")}
             </button>
           }
         />
@@ -452,7 +538,7 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
         <div className="max-w-[1680px] mx-auto px-3 sm:px-6 xl:px-10 space-y-4">
           {renderSearchBanner(filtered.length)}
           {/* Category Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:grid sm:grid-cols-5 sm:overflow-visible max-w-3xl">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
             {catTabs.map((t) => {
               const Icon = t.icon;
               const active = catalogTab === t.key;
@@ -460,14 +546,14 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
                 <button
                   key={t.key}
                   onClick={() => setCatalogTab(t.key)}
-                  className={`shrink-0 min-w-[74px] sm:min-w-0 rounded-xl py-2.5 px-3 flex flex-col sm:flex-row items-center justify-center gap-1.5 text-[11px] sm:text-[13px] font-semibold transition-all duration-200 ${
+                  className={`shrink-0 rounded-xl py-2 px-3.5 flex items-center gap-2 text-[12px] sm:text-[13px] font-semibold transition-all duration-200 whitespace-nowrap ${
                     active
                       ? 'bg-[#A54B23] text-white shadow-sm'
                       : 'bg-[#F3E4D7] text-[#241008] hover:bg-[#EAD7C6]'
                   }`}
                 >
-                  <Icon className="w-4 h-4 sm:w-5 sm:h-5 stroke-[1.8]" />
-                  <span className="truncate">{t.key}</span>
+                  <Icon className="w-4 h-4 stroke-[1.8]" />
+                  <span>{tr(t.key)}</span>
                 </button>
               );
             })}
@@ -476,20 +562,20 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
           {/* Count + Sort + Filter */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] sm:text-[13.5px]">
             <span className="font-semibold text-[#3B2317]">
-              {q || catalogTab !== 'All Products' ? `${filtered.length} ta mahsulot` : '452 ta mahsulot'}
+              {tr(`${filtered.length} ta mahsulot`)}
             </span>
             <div className="flex items-center gap-2">
               <button
-                onClick={() => onNavigate('discounts')}
+                onClick={cycleSort}
                 className="px-3 py-1.5 rounded-xl bg-[#FFFDF9] border border-[#E5D4C5] hover:border-[#A54B23] font-medium flex items-center gap-1.5 text-[12px] transition"
               >
-                Sort: Mashhurlar <ChevronDown className="w-3.5 h-3.5" />
+                {sortLabel} <ChevronDown className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => document.querySelector<HTMLInputElement>('header input[type="text"]')?.focus()}
                 className="px-3 py-1.5 rounded-xl bg-[#FFFDF9] border border-[#E5D4C5] hover:border-[#A54B23] font-medium flex items-center gap-1.5 text-[12px] transition"
               >
-                <SlidersHorizontal className="w-3.5 h-3.5" /> Filter
+                <SlidersHorizontal className="w-3.5 h-3.5" /> {tr("Filter")}
               </button>
             </div>
           </div>
@@ -519,13 +605,13 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
   // 02 -> Category
   if (screen === 'category') {
     const matchedCats = q
-      ? ROOM_CATEGORIES.filter((c) => c.name.toLowerCase().includes(q))
-      : ROOM_CATEGORIES;
-    const matchedProds = q ? STORE_PRODUCTS.filter(matchesGlobal) : [];
+      ? roomCategories.filter((c) => c.name.toLowerCase().includes(q))
+      : roomCategories;
+    const matchedProds = q ? storeProducts.filter(matchesGlobal) : [];
 
     return (
       <div className="pb-6">
-        <MobilePageHeader title="Category" subtitle="Kategoriyalar bo‘yicha xarid qiling" onBack={onBack} />
+        <MobilePageHeader title={tr("Category")} subtitle={tr("Kategoriyalar bo‘yicha xarid qiling")} onBack={onBack} />
         <div className="max-w-[1680px] mx-auto px-3 sm:px-6 xl:px-10 space-y-4 mt-1">
           {renderSearchBanner(matchedCats.length + matchedProds.length)}
           {matchedCats.length > 0 && (
@@ -533,7 +619,10 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
               {matchedCats.map((cat, idx) => (
                 <button
                   key={cat.id}
-                  onClick={() => onNavigate('catalog')}
+                  onClick={() => {
+                    setCatalogTab(cat.filter as typeof catalogTab);
+                    onNavigate('catalog');
+                  }}
                   style={{ '--stagger-i': Math.min(idx, 10) } as React.CSSProperties}
                   className="animate-stagger bg-[#FFFDF9] rounded-[18px] p-2.5 shadow-[0_2px_10px_rgba(36,16,8,0.05)] border border-[#EFE2D7] hover:border-[#A54B23]/40 hover:-translate-y-1.5 hover:shadow-md text-left group transition-all duration-300"
                 >
@@ -547,9 +636,9 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
                   <div className="pt-2.5 px-0.5 flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <div className="text-[14px] sm:text-[15.5px] font-extrabold text-[#241008] truncate">
-                        {cat.name}
+                        {tr(cat.name)}
                       </div>
-                      <div className="text-[11px] sm:text-[12px] text-[#7D685C]">{cat.count}</div>
+                      <div className="text-[11px] sm:text-[12px] text-[#7D685C]">{tr(cat.count)}</div>
                     </div>
                     <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#F5E7DA] group-hover:bg-[#A54B23] group-hover:text-white flex items-center justify-center text-[#241008] shrink-0 transition">
                       <ChevronRight className="w-4 h-4" />
@@ -587,17 +676,19 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
 
   // 03 -> Search
   if (screen === 'search') {
-    const sofaItems = STORE_PRODUCTS.filter((p) =>
+    const sofaItems = storeProducts.filter((p) =>
       searchQuery.trim()
         ? p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          p.subtitle.toLowerCase().includes(searchQuery.toLowerCase())
+          p.subtitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          p.uzCategory.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          p.category.toLowerCase().includes(searchQuery.toLowerCase())
         : true
     );
-    const displayList = sofaItems.length ? sofaItems : STORE_PRODUCTS.slice(5, 15);
+    const displayList = sofaItems.length ? sofaItems : storeProducts.slice(0, 12);
 
     return (
       <div className="pb-6">
-        <MobilePageHeader title="Search" subtitle="Qidiruv natijalari" onBack={onBack} />
+        <MobilePageHeader title={tr("Search")} subtitle={tr("Qidiruv natijalari")} onBack={onBack} />
 
         <div className="max-w-[1680px] mx-auto px-3 sm:px-6 xl:px-10 space-y-3">
           <div className="max-w-2xl">
@@ -606,7 +697,7 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
               <input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Mahsulot qidirish..."
+                placeholder={tr("Mahsulot qidirish...")}
                 className="flex-1 bg-transparent text-[13.5px] font-medium text-[#241008] focus:outline-none min-w-0"
               />
               {searchQuery && (
@@ -650,7 +741,7 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
               </button>
             ))}
             <button className="shrink-0 px-3 py-1.5 rounded-xl bg-[#FFFDF9] border border-[#E5D4C5] text-[12px] font-semibold flex items-center gap-1">
-              <SlidersHorizontal className="w-3 h-3" /> Filtr
+              <SlidersHorizontal className="w-3 h-3" /> {tr("Filtr")}
             </button>
           </div>
 
@@ -706,10 +797,15 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
             <ChevronLeft className="w-5 h-5" />
           </button>
           <button
-            onClick={() => onNavigate('compare')}
+            onClick={() => {
+              setCompareIds((prev) =>
+                prev.includes(selectedProduct.id) ? prev : [...prev.slice(-2), selectedProduct.id]
+              );
+              onNavigate('compare');
+            }}
             className="px-3 py-1.5 rounded-full bg-[#F3E5D8] hover:bg-[#EAD6C5] flex items-center gap-1.5 text-xs font-bold text-[#241008] transition"
           >
-            <Share2 className="w-3.5 h-3.5" /> Taqqoslash
+            <Share2 className="w-3.5 h-3.5" /> {tr("Taqqoslash")}
           </button>
         </div>
 
@@ -736,7 +832,7 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
               <button
                 onClick={() => onNavigate('product-gallery')}
                 className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow transition"
-                title="Barcha rasmlar"
+                title={tr("Barcha rasmlar")}
               >
                 <Expand className="w-4 h-4" />
               </button>
@@ -802,7 +898,7 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
                 onClick={() => setDescOpen(!descOpen)}
                 className="w-full flex items-center justify-between text-[14px] font-bold text-[#241008]"
               >
-                <span>Ta’rif</span>
+                <span>{tr("Ta’rif")}</span>
                 <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${descOpen ? '' : '-rotate-90'}`} />
               </button>
               <div
@@ -817,7 +913,7 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
             </div>
 
             <div className="pt-3 border-t border-[#EADBD0] flex items-center justify-between">
-              <span className="text-[14px] font-bold text-[#241008]">Rang</span>
+              <span className="text-[14px] font-bold text-[#241008]">{tr("Rang")}</span>
               <div className="flex items-center gap-2.5">
                 {selectedProduct.colors.map((c, i) => (
                   <button
@@ -835,7 +931,7 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
             </div>
 
             <div className="pt-3 border-t border-[#EADBD0]">
-              <div className="text-[14px] font-bold text-[#241008] mb-2">Material</div>
+              <div className="text-[14px] font-bold text-[#241008] mb-2">{tr("Material")}</div>
               <div className="grid grid-cols-1 min-[340px]:grid-cols-3 gap-2">
                 {selectedProduct.materials.map((m, i) => (
                   <button
@@ -858,26 +954,26 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
             </div>
 
             <div className="pt-3 border-t border-[#EADBD0]">
-              <div className="text-[14px] font-bold text-[#241008] mb-2">O‘lchamlar</div>
+              <div className="text-[14px] font-bold text-[#241008] mb-2">{tr("O‘lchamlar")}</div>
               <div className="grid grid-cols-3 gap-2 text-[11.5px]">
                 <div className="flex items-center gap-2 bg-[#FFFDF9] border border-[#EADBD0] rounded-xl p-2.5">
                   <Ruler className="w-4 h-4 text-[#6E5A4F] shrink-0" />
                   <div className="min-w-0">
-                    <div className="text-[10px] text-[#7D685C]">Balandlik</div>
+                    <div className="text-[10px] text-[#7D685C]">{tr("Balandlik")}</div>
                     <div className="font-bold truncate">{selectedProduct.dimensions.height}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 bg-[#FFFDF9] border border-[#EADBD0] rounded-xl p-2.5">
                   <Sofa className="w-4 h-4 text-[#6E5A4F] shrink-0" />
                   <div className="min-w-0">
-                    <div className="text-[10px] text-[#7D685C]">Kenglik</div>
+                    <div className="text-[10px] text-[#7D685C]">{tr("Kenglik")}</div>
                     <div className="font-bold truncate">{selectedProduct.dimensions.width}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 bg-[#FFFDF9] border border-[#EADBD0] rounded-xl p-2.5">
                   <Truck className="w-4 h-4 text-[#6E5A4F] shrink-0" />
                   <div className="min-w-0">
-                    <div className="text-[10px] text-[#7D685C]">Chuqurlik</div>
+                    <div className="text-[10px] text-[#7D685C]">{tr("Chuqurlik")}</div>
                     <div className="font-bold truncate">{selectedProduct.dimensions.depth}</div>
                   </div>
                 </div>
@@ -902,7 +998,7 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
                 }}
                 className="flex-1 py-3.5 rounded-full bg-[#A54B23] hover:bg-[#8E3A17] text-white text-[14px] font-bold flex items-center justify-center gap-2 shadow-md transition active:scale-[0.98]"
               >
-                <ShoppingCart className="w-4 h-4" /> Savatchaga qo‘shish
+                <ShoppingCart className="w-4 h-4" /> {tr("Savatchaga qo‘shish")}
               </button>
             </div>
           </div>
@@ -913,12 +1009,14 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
 
   // 05 -> Product Gallery
   if (screen === 'product-gallery') {
-    const imgs = STORE_PRODUCTS[0].gallery || [];
-    const active = imgs[activeSlide % imgs.length] || '/assets/armchair_1.jpg';
+    const imgs = selectedProduct.gallery?.length
+      ? selectedProduct.gallery
+      : storeProducts[0]?.gallery || [selectedProduct.image];
+    const active = imgs[activeSlide % imgs.length] || selectedProduct.image;
     return (
       <div className="pb-6">
         <MobilePageHeader
-          title="Product Gallery"
+          title={tr("Product Gallery")}
           subtitle={`${selectedProduct.name} — Barcha rasmlar`}
           onBack={onBack}
         />
@@ -969,16 +1067,16 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
   // 12 -> Compare
   if (screen === 'compare') {
     const compareProducts = compareIds
-      .map((id) => STORE_PRODUCTS.find((p) => p.id === id))
+      .map((id) => storeProducts.find((p) => p.id === id))
       .filter((p): p is StoreProduct => Boolean(p));
 
     const specRows: { icon: React.ReactNode; label: string; get: (p: StoreProduct) => React.ReactNode }[] = [
-      { icon: <Truck className="w-3.5 h-3.5" />, label: 'Turi', get: (p) => p.compareSpecs.type },
-      { icon: <Ruler className="w-3.5 h-3.5" />, label: 'O‘lcham (sm)', get: (p) => p.compareSpecs.size },
-      { icon: <Armchair className="w-3.5 h-3.5" />, label: 'Material', get: (p) => p.compareSpecs.material },
+      { icon: <Truck className="w-3.5 h-3.5" />, label: tr("Turi"), get: (p) => p.compareSpecs.type },
+      { icon: <Ruler className="w-3.5 h-3.5" />, label: tr("O‘lcham (sm)"), get: (p) => p.compareSpecs.size },
+      { icon: <Armchair className="w-3.5 h-3.5" />, label: tr("Material"), get: (p) => p.compareSpecs.material },
       {
         icon: <ShieldCheck className="w-3.5 h-3.5" />,
-        label: 'Rang',
+        label: tr("Rang"),
         get: (p) => (
           <div className="flex items-center justify-center gap-1">
             {p.compareSpecs.colorDots.map((hex) => (
@@ -987,15 +1085,15 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
           </div>
         ),
       },
-      { icon: <LayoutGrid className="w-3.5 h-3.5" />, label: 'Uslub', get: (p) => p.compareSpecs.style },
-      { icon: <Award className="w-3.5 h-3.5" />, label: 'Og‘irlik', get: (p) => p.compareSpecs.weight },
-      { icon: <ShieldCheck className="w-3.5 h-3.5" />, label: 'Kafolat', get: (p) => p.compareSpecs.warranty },
+      { icon: <LayoutGrid className="w-3.5 h-3.5" />, label: tr("Uslub"), get: (p) => p.compareSpecs.style },
+      { icon: <Award className="w-3.5 h-3.5" />, label: tr("Og‘irlik"), get: (p) => p.compareSpecs.weight },
+      { icon: <ShieldCheck className="w-3.5 h-3.5" />, label: tr("Kafolat"), get: (p) => p.compareSpecs.warranty },
       {
         icon: <CheckCircle2 className="w-3.5 h-3.5" />,
-        label: 'Mavjudlik',
+        label: tr("Mavjudlik"),
         get: () => (
           <span className="inline-flex items-center gap-1 text-[#15803D] font-bold text-[11px]">
-            <CheckCircle2 className="w-3.5 h-3.5 fill-[#16A34A] text-white" /> Mavjud
+            <CheckCircle2 className="w-3.5 h-3.5 fill-[#16A34A] text-white" /> {tr("Mavjud")}
           </span>
         ),
       },
@@ -1004,8 +1102,8 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
     return (
       <div className="pb-6">
         <MobilePageHeader
-          title="Mahsulotlarni taqqoslash"
-          subtitle="Tanlangan mahsulotlarning xususiyatlarini solishtiring"
+          title={tr("Mahsulotlarni taqqoslash")}
+          subtitle={tr("Tanlangan mahsulotlarning xususiyatlarini solishtiring")}
           onBack={onBack}
         />
 
@@ -1032,7 +1130,7 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
             <table className="w-full min-w-[420px] text-left text-[12px]">
               <thead>
                 <tr className="border-b border-[#EFE2D7]">
-                  <th className="p-3 font-extrabold">Xususiyatlar</th>
+                  <th className="p-3 font-extrabold">{tr("Xususiyatlar")}</th>
                   {compareProducts.map((p) => (
                     <th key={p.id} className="p-3 text-center font-bold">
                       <img src={p.image} alt="" className="w-12 h-8 object-cover rounded mx-auto" />
@@ -1061,7 +1159,7 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
                         onClick={() => setCompareIds((prev) => prev.filter((x) => x !== p.id))}
                         className="px-2.5 py-1 rounded-lg border border-[#D9886A] text-[#A54B23] text-[11px] font-semibold inline-flex items-center gap-1 hover:bg-[#FAF0E8]"
                       >
-                        <Trash2 className="w-3 h-3" /> O‘chirish
+                        <Trash2 className="w-3 h-3" /> {tr("O‘chirish")}
                       </button>
                     </td>
                   ))}
@@ -1072,18 +1170,45 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
-              onClick={() => setCompareIds(['lounge-armchair', 'vale-coffee-table', 'modern-sofa'])}
+              onClick={() => setComparePickerOpen((v) => !v)}
               className="py-3 rounded-xl bg-[#F5E7DA] border border-[#E5D3C4] text-[13.5px] font-bold text-[#241008] flex items-center justify-center gap-1.5"
             >
-              <Plus className="w-4 h-4" /> Yana mahsulot qo‘shish
+              <Plus className="w-4 h-4" /> {tr("Yana mahsulot qo‘shish")}
             </button>
             <button
               onClick={() => setCompareIds(['lounge-armchair', 'vale-coffee-table', 'modern-sofa'])}
               className="py-3 rounded-xl bg-[#A54B23] text-white text-[13.5px] font-bold flex items-center justify-center gap-2 shadow"
             >
-              <RefreshCw className="w-4 h-4" /> Taqqoslashni yangilash
+              <RefreshCw className="w-4 h-4" /> {tr("Taqqoslashni yangilash")}
             </button>
           </div>
+          {comparePickerOpen && (
+            <div className="bg-[#FFFDF9] border border-[#EADBD0] rounded-2xl p-3 space-y-2 animate-scale-in">
+              <div className="text-[12.5px] font-extrabold text-[#241008]">
+                {tr('Taqqoslash uchun mahsulot tanlang')}
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-56 overflow-y-auto">
+                {storeProducts
+                  .filter((p) => !compareIds.includes(p.id))
+                  .map((p) => (
+                    <button
+                      key={p.id}
+                      onClick={() => {
+                        setCompareIds((prev) => [...prev.slice(-2), p.id]);
+                        setComparePickerOpen(false);
+                      }}
+                      className="flex items-center gap-2 p-2 rounded-xl bg-[#FAF2EB] hover:bg-[#F3E4D7] text-left transition"
+                    >
+                      <img src={p.image} alt={p.name} className="w-9 h-9 rounded-lg object-cover shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-[11.5px] font-bold truncate">{p.name}</div>
+                        <div className="text-[10.5px] text-[#A54B23] font-bold">${p.price}</div>
+                      </div>
+                    </button>
+                  ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -1091,22 +1216,25 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
 
   // 13 -> Yangi mahsulotlar
   if (screen === 'new-arrivals') {
-    const newItems = STORE_PRODUCTS.filter(
+    const newItems = storeProducts.filter(
       (p) =>
         p.isNew ||
+        p.id.startsWith('custom-') ||
         ['lounge-armchair', 'vale-coffee-table', 'modern-sofa', 'era-bed', 'luna-tv-stand', 'dine-round-set'].includes(p.id)
     );
-    const filtered = (newTab === 'Barchasi' ? newItems : newItems.filter((p) => p.uzCategory === newTab)).filter(matchesGlobal);
+    const filtered = sortProducts(
+      (newTab === 'Barchasi' ? newItems : newItems.filter((p) => p.uzCategory === newTab)).filter(matchesGlobal)
+    );
 
     return (
       <div className="pb-6">
         <MobilePageHeader
-          title="Yangi mahsulotlar"
-          subtitle="Eng so‘nggi qo‘shilgan mahsulotlar"
+          title={tr("Yangi mahsulotlar")}
+          subtitle={tr("Eng so‘nggi qo‘shilgan mahsulotlar")}
           onBack={onBack}
           badge={
             <span className="px-2.5 py-0.5 rounded-full bg-[#B94D20] text-white text-[10.5px] font-extrabold">
-              NEW
+              {tr("NEW")}
             </span>
           }
         />
@@ -1115,7 +1243,7 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
           {renderSearchBanner(filtered.length)}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-              {(['Barchasi', 'Kreslolar', 'Stollar', 'Divanlar', 'Yotoqlar'] as const).map((tab) => (
+              {(['Barchasi', 'Kreslolar', 'Stollar', 'Divanlar', 'Yotoqlar', 'Saqlash', 'Yoritish', 'Dekor'] as const).map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setNewTab(tab)}
@@ -1125,16 +1253,16 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
                       : 'bg-[#FFFDF9] text-[#241008] border-[#E5D4C5] hover:border-[#A54B23]'
                   }`}
                 >
-                  {tab}
+                  {tr(tab === 'Saqlash' ? 'Javon va saqlash' : tab)}
                 </button>
               ))}
             </div>
             <div className="flex items-center gap-2 text-[12px]">
-              <button className="px-3 py-1.5 rounded-xl bg-[#FFFDF9] border border-[#E5D4C5] flex items-center gap-1.5 font-medium">
-                <SlidersHorizontal className="w-3.5 h-3.5" /> Saralash: Eng yangilari <ChevronDown className="w-3.5 h-3.5" />
-              </button>
-              <button className="px-3 py-1.5 rounded-xl bg-[#FFFDF9] border border-[#E5D4C5] font-semibold">
-                Filtrlar
+              <button
+                onClick={cycleSort}
+                className="px-3 py-1.5 rounded-xl bg-[#FFFDF9] border border-[#E5D4C5] hover:border-[#A54B23] flex items-center gap-1.5 font-medium transition"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" /> {sortLabel} <ChevronDown className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
@@ -1144,7 +1272,7 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
               <ProductGridCard
                 key={prod.id}
                 product={prod}
-                badgeText="Yangi"
+                badgeText={tr("Yangi")}
                 isFav={favorites.includes(prod.id)}
                 onToggleFav={() => onToggleFavorite(prod.id)}
                 onOpen={() => {
@@ -1162,22 +1290,22 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
 
   // 14/15 -> Chegirmalar
   if (screen === 'discounts') {
-    const discProducts = STORE_PRODUCTS.filter((p) => p.oldPrice || p.discountPercent).concat(
-      STORE_PRODUCTS.filter((p) => !p.oldPrice).slice(0, 2).map((p) => ({
+    const discProducts = storeProducts.filter((p) => p.oldPrice || p.discountPercent).concat(
+      storeProducts.filter((p) => !p.oldPrice).slice(0, 2).map((p) => ({
         ...p,
         oldPrice: Math.round(p.price * 1.25),
         discountPercent: 20,
       }))
     );
-    const filtered = (
-      discountTab === 'Barchasi' ? discProducts : discProducts.filter((p) => p.uzCategory === discountTab)
-    ).filter(matchesGlobal);
+    const filtered = sortProducts(
+      (discountTab === 'Barchasi' ? discProducts : discProducts.filter((p) => p.uzCategory === discountTab)).filter(matchesGlobal)
+    );
 
     return (
       <div className="pb-6">
         <MobilePageHeader
-          title="Chegirmalar"
-          subtitle="Maxsus takliflar va chegirmalar"
+          title={tr("Chegirmalar")}
+          subtitle={tr("Maxsus takliflar va chegirmalar")}
           onBack={onBack}
           badge={
             <span className="w-6 h-5 rounded-full bg-[#D92D20] text-white text-[11px] font-extrabold inline-flex items-center justify-center">
@@ -1190,16 +1318,16 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
           {renderSearchBanner(filtered.length)}
           <div className="relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#8E1710] via-[#A92416] to-[#C8432B] text-white p-5 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="relative z-10 max-w-lg">
-              <div className="text-[13px] sm:text-[15px] font-bold opacity-95">Mavsumiy chegirma</div>
+              <div className="text-[13px] sm:text-[15px] font-bold opacity-95">{tr("Mavsumiy chegirma")}</div>
               <div className="text-[34px] sm:text-[46px] font-extrabold leading-none my-1.5">-40%</div>
               <div className="text-[12px] sm:text-[14px] text-white/90">
-                Tanlangan mebellarga 30-dekabrgacha maxsus taklif!
+                {tr("Tanlangan mebellarga 30-dekabrgacha maxsus taklif!")}
               </div>
               <button
                 onClick={() => onNavigate('catalog')}
                 className="mt-3 px-4 py-2 rounded-full bg-white text-[#241008] text-[12px] font-bold inline-flex items-center gap-1 shadow hover:scale-105 transition"
               >
-                Hoziroq xarid qilish <ChevronRight className="w-3.5 h-3.5" />
+                {tr("Hoziroq xarid qilish")} <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>
             <img
@@ -1211,7 +1339,7 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-              {(['Barchasi', 'Kreslolar', 'Stollar', 'Divanlar', 'Yotoqlar'] as const).map((tab) => (
+              {(['Barchasi', 'Kreslolar', 'Stollar', 'Divanlar', 'Yotoqlar', 'Saqlash', 'Yoritish', 'Dekor'] as const).map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setDiscountTab(tab)}
@@ -1221,12 +1349,12 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
                       : 'bg-[#FFFDF9] text-[#241008] border-[#E5D4C5]'
                   }`}
                 >
-                  {tab}
+                  {tr(tab === 'Saqlash' ? 'Javon va saqlash' : tab)}
                 </button>
               ))}
             </div>
             <button className="px-3 py-1.5 rounded-xl bg-[#FFFDF9] border border-[#E5D4C5] text-[12px] flex items-center gap-1.5 font-medium">
-              <SlidersHorizontal className="w-3.5 h-3.5" /> Saralash: Chegirma bo‘yicha <ChevronDown className="w-3.5 h-3.5" />
+              <SlidersHorizontal className="w-3.5 h-3.5" /> {tr("Saralash: Chegirma bo‘yicha")} <ChevronDown className="w-3.5 h-3.5" />
             </button>
           </div>
 
@@ -1256,7 +1384,7 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
                 %
               </div>
               <div className="min-w-0">
-                <div className="text-[13px] font-extrabold text-[#241008]">Qo‘shimcha -10% chegirma!</div>
+                <div className="text-[13px] font-extrabold text-[#241008]">{tr("Qo‘shimcha -10% chegirma!")}</div>
                 <div className="text-[11.5px] text-[#6E5A4F]">
                   PROMO kod:{' '}
                   <span className="px-1.5 py-0.5 rounded bg-white border border-[#D9531E] text-[#D9531E] font-bold">
@@ -1293,14 +1421,14 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
   if (screen === 'about') {
     return (
       <div className="pb-6">
-        <MobilePageHeader title="Biz haqimizda" subtitle="Seat & Space haqida ma’lumot" onBack={onBack} />
+        <MobilePageHeader title={tr("Biz haqimizda")} subtitle={tr("Seat & Space haqida ma’lumot")} onBack={onBack} />
         <div className="max-w-5xl mx-auto px-3 sm:px-6 space-y-4 mt-1">
           <div className="rounded-2xl overflow-hidden bg-gradient-to-r from-[#875332] to-[#C88F64] text-white p-5 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="max-w-md">
               <h2 className="text-[22px] sm:text-[30px] font-extrabold leading-tight">
-                Uy va ofis uchun zamonaviy mebellar
+                {tr("Uy va ofis uchun zamonaviy mebellar")}
               </h2>
-              <p className="text-[12.5px] sm:text-[14px] text-white/90 mt-2">Sifat • Qulaylik • Uslub</p>
+              <p className="text-[12.5px] sm:text-[14px] text-white/90 mt-2">{tr("Sifat • Qulaylik • Uslub")}</p>
             </div>
             <img
               src="/assets/profile_corner_chair.jpg"
@@ -1311,9 +1439,9 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {[
-              { icon: Award, val: '3+ yil', sub: 'tajriba' },
-              { icon: Users, val: '50 000+', sub: 'mamnun mijoz' },
-              { icon: Store, val: '1 000+', sub: 'mahsulot turi' },
+              { icon: Award, val: '3+ yil', sub: tr("tajriba") },
+              { icon: Users, val: '50 000+', sub: tr("mamnun mijoz") },
+              { icon: Store, val: '1 000+', sub: tr("mahsulot turi") },
             ].map((s) => {
               const Icon = s.icon;
               return (
@@ -1335,23 +1463,23 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
                   <span className="w-8 h-8 rounded-full bg-[#F6EAE0] text-[#A54B23] flex items-center justify-center shrink-0">
                     <Target className="w-4 h-4" />
                   </span>
-                  <h3 className="text-[15px] font-extrabold text-[#241008]">Bizning maqsadimiz</h3>
+                  <h3 className="text-[15px] font-extrabold text-[#241008]">{tr("Bizning maqsadimiz")}</h3>
                 </div>
                 <p className="text-[12.5px] text-[#574033] leading-relaxed mt-2">
-                  Har bir mijozga sifatli, qulay va zamonaviy mebellar bilan ideal makon yaratishda yordam berish.
+                  {tr("Har bir mijozga sifatli, qulay va zamonaviy mebellar bilan ideal makon yaratishda yordam berish.")}
                 </p>
               </div>
               <img src="/assets/about_dining.jpg" alt="Bizning maqsadimiz" className="w-24 sm:w-28 h-24 rounded-xl object-cover shrink-0" />
             </div>
 
             <div className="bg-[#FFFDF9] border border-[#EADBD0] rounded-2xl p-4">
-              <h3 className="text-[15px] font-extrabold text-[#241008] mb-3">Nega aynan biz?</h3>
+              <h3 className="text-[15px] font-extrabold text-[#241008] mb-3">{tr("Nega aynan biz?")}</h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                 {[
-                  { icon: Truck, text: 'Tez yetkazib berish' },
-                  { icon: ShieldCheck, text: 'Kafolat va servis' },
-                  { icon: RefreshCw, text: 'Qulay qaytarish' },
-                  { icon: Headphones, text: '24/7 qo‘llab-quvvatlash' },
+                  { icon: Truck, text: tr("Tez yetkazib berish") },
+                  { icon: ShieldCheck, text: tr("Kafolat va servis") },
+                  { icon: RefreshCw, text: tr("Qulay qaytarish") },
+                  { icon: Headphones, text: tr("24/7 qo‘llab-quvvatlash") },
                 ].map((w) => {
                   const Icon = w.icon;
                   return (
@@ -1379,14 +1507,14 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
   if (screen === 'contact') {
     return (
       <div className="pb-6">
-        <MobilePageHeader title="Aloqa" subtitle="Biz bilan bog‘laning" onBack={onBack} />
+        <MobilePageHeader title={tr("Aloqa")} subtitle={tr("Biz bilan bog‘laning")} onBack={onBack} />
         <div className="max-w-5xl mx-auto px-3 sm:px-6 space-y-4 mt-1">
           <div className="rounded-2xl overflow-hidden bg-gradient-to-r from-[#875332] to-[#C88F64] text-white p-5 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="max-w-md">
-              <h2 className="text-[20px] sm:text-[26px] font-extrabold leading-tight">Savollaringiz bormi?</h2>
-              <p className="text-[12.5px] text-white/90 mt-1">Biz har doim yordam berishga tayyormiz!</p>
+              <h2 className="text-[20px] sm:text-[26px] font-extrabold leading-tight">{tr("Savollaringiz bormi?")}</h2>
+              <p className="text-[12.5px] text-white/90 mt-1">{tr("Biz har doim yordam berishga tayyormiz!")}</p>
               <button className="mt-3 px-4 py-2 rounded-full bg-[#A54B23] text-white text-[12.5px] font-bold inline-flex items-center gap-1.5 shadow">
-                <MessageCircle className="w-4 h-4" /> Onlayn chat <ChevronRight className="w-4 h-4" />
+                <MessageCircle className="w-4 h-4" /> {tr("Onlayn chat")} <ChevronRight className="w-4 h-4" />
               </button>
             </div>
             <img src="/assets/profile_corner_chair.jpg" alt="Aloqa" className="w-full sm:w-48 h-28 sm:h-32 rounded-xl object-cover shadow" />
@@ -1394,10 +1522,10 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {[
-              { icon: Phone, label: 'Telefon', val: '+998 90 123 45 67' },
+              { icon: Phone, label: tr("Telefon"), val: '+998 90 123 45 67' },
               { icon: Mail, label: 'Email', val: 'info@seatspace.uz' },
               { icon: Send, label: 'Telegram', val: '@seatspace_uz' },
-              { icon: MapPin, label: 'Manzil', val: 'Toshkent, Sergeli tumani, 267-maktab yonida' },
+              { icon: MapPin, label: tr("Manzil"), val: 'Toshkent, Sergeli tumani, 267-maktab yonida' },
             ].map((item) => {
               const Icon = item.icon;
               return (
@@ -1424,13 +1552,13 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
                   <Clock className="w-5 h-5" />
                 </span>
                 <div>
-                  <div className="text-[13.5px] font-extrabold text-[#241008]">Ish vaqti</div>
-                  <div className="text-[12px] text-[#4E382C]">Dushanba – Shanba: 09:00 – 20:00</div>
-                  <div className="text-[12px] text-[#4E382C]">Yakshanba: 10:00 – 18:00</div>
+                  <div className="text-[13.5px] font-extrabold text-[#241008]">{tr("Ish vaqti")}</div>
+                  <div className="text-[12px] text-[#4E382C]">{tr("Dushanba – Shanba: 09:00 – 20:00")}</div>
+                  <div className="text-[12px] text-[#4E382C]">{tr("Yakshanba: 10:00 – 18:00")}</div>
                 </div>
               </div>
               <div>
-                <div className="text-[14px] font-extrabold text-[#241008] mb-2">Ijtimoiy tarmoqlar</div>
+                <div className="text-[14px] font-extrabold text-[#241008] mb-2">{tr("Ijtimoiy tarmoqlar")}</div>
                 <div className="grid grid-cols-5 gap-2">
                   {['IG', 'YT', 'TG', 'FB', 'TT'].map((s) => (
                     <button key={s} className="h-11 rounded-2xl bg-[#F5E7DA] hover:bg-[#EAD6C5] text-[#6E3015] font-extrabold text-xs flex items-center justify-center transition">
@@ -1449,16 +1577,66 @@ export const StorefrontScreens: React.FC<StorefrontProps> = ({
               <TashkentMapSVG variant="contact" />
               <div className="absolute right-3 top-3 bottom-3 w-[170px] sm:w-[195px] bg-[#FFFDF9]/95 backdrop-blur-sm rounded-xl p-3 flex flex-col justify-between shadow-md">
                 <div>
-                  <div className="text-[12px] font-extrabold text-[#241008]">Bizning manzil</div>
+                  <div className="text-[12px] font-extrabold text-[#241008]">{tr("Bizning manzil")}</div>
                   <div className="text-[10.5px] text-[#5B4539] leading-snug mt-0.5">
                     Toshkent, Sergeli tumani, 267-maktab yonida
                   </div>
                 </div>
                 <button className="w-full py-1.5 rounded-lg bg-[#C94B18] text-white text-[11px] font-bold flex items-center justify-center gap-1">
-                  <Send className="w-3 h-3" /> Xaritada ochish
+                  <Send className="w-3 h-3" /> {tr("Xaritada ochish")}
                 </button>
               </div>
             </div>
+          </div>
+          <div className="bg-[#FFFDF9] border border-[#EADBD0] rounded-2xl p-4 sm:p-5 space-y-3">
+            <div className="text-[15px] font-extrabold text-[#241008] flex items-center gap-2">
+              <MessageCircle className="w-4 h-4 text-[#A54B23]" /> {tr('Bizga xabar qoldiring')}
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!contactMsg.trim()) return;
+                submitContactInquiry({
+                  name: contactName,
+                  phone: contactPhone,
+                  topic: 'Mijoz murojaati',
+                  message: contactMsg,
+                });
+                setContactMsg('');
+                onToast?.('Xabaringiz yuborildi! Tez orada javob beramiz.');
+              }}
+              className="grid grid-cols-1 sm:grid-cols-3 gap-2.5"
+            >
+              <input
+                type="text"
+                value={contactName}
+                onChange={(e) => setContactName(e.target.value)}
+                placeholder={tr('Ism va familiya')}
+                className="bg-[#FAF2EB] border border-[#EADBD0] rounded-xl px-3 py-2 text-[12.5px] focus:outline-none focus:border-[#A54B23]"
+              />
+              <input
+                type="tel"
+                value={contactPhone}
+                onChange={(e) => setContactPhone(e.target.value)}
+                placeholder="+998 90 123 45 67"
+                className="bg-[#FAF2EB] border border-[#EADBD0] rounded-xl px-3 py-2 text-[12.5px] focus:outline-none focus:border-[#A54B23]"
+              />
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={contactMsg}
+                  onChange={(e) => setContactMsg(e.target.value)}
+                  placeholder={tr('Savolingizni yozing...')}
+                  className="flex-1 min-w-0 bg-[#FAF2EB] border border-[#EADBD0] rounded-xl px-3 py-2 text-[12.5px] focus:outline-none focus:border-[#A54B23]"
+                />
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl bg-[#A54B23] hover:bg-[#8E3A17] text-white text-[12.5px] font-bold shrink-0 transition"
+                >
+                  {tr('Xabar yuborish')}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       </div>

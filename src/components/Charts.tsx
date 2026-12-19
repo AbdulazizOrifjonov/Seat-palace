@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useAppPrefs } from '../i18n/AppPrefsContext';
 
 export interface ChartPoint {
   label: string;
@@ -105,8 +106,8 @@ export const SmoothAreaChart: React.FC<{
           const y = padT + (idx / Math.max(1, yLabels.length - 1)) * plotH;
           return (
             <g key={lbl}>
-              <line x1={padL} y1={y} x2={w - padR} y2={y} stroke="#EFE4DB" strokeWidth="1" />
-              <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="11" fill="#7D695D">
+              <line x1={padL} y1={y} x2={w - padR} y2={y} stroke="var(--ss-chart-grid)" strokeWidth="1" />
+              <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="11" fill="var(--ss-chart-text)">
                 {lbl}
               </text>
             </g>
@@ -147,7 +148,7 @@ export const SmoothAreaChart: React.FC<{
                 cx={pt.x}
                 cy={pt.y}
                 r={isAct ? 5.5 : 3.6}
-                fill="#FFFFFF"
+                fill="var(--ss-surface)"
                 stroke={color}
                 strokeWidth={isAct ? 3 : 2.2}
                 className="transition-all duration-200"
@@ -163,7 +164,7 @@ export const SmoothAreaChart: React.FC<{
               cx={pt.x}
               cy={pt.y}
               r="3"
-              fill="#FFFFFF"
+              fill="var(--ss-surface)"
               stroke={secondaryColor}
               strokeWidth="2"
             />
@@ -179,7 +180,7 @@ export const SmoothAreaChart: React.FC<{
               y={h - 6}
               textAnchor="middle"
               fontSize="11"
-              fill="#6E5A4F"
+              fill="var(--ss-chart-text)"
             >
               {pt.label}
             </text>
@@ -227,6 +228,7 @@ export const DonutChart: React.FC<{
   centerSub: string;
   size?: number;
 }> = ({ segments, centerTop, centerSub, size = 148 }) => {
+  const { tr } = useAppPrefs();
   const r = 48;
   const c = 2 * Math.PI * r;
   let offset = 0;
@@ -235,7 +237,7 @@ export const DonutChart: React.FC<{
     <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 w-full">
       <div className="relative shrink-0" style={{ width: size, height: size }}>
         <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
-          <circle cx="60" cy="60" r={r} fill="none" stroke="#F4ECE4" strokeWidth="18" />
+          <circle cx="60" cy="60" r={r} fill="none" stroke="var(--ss-donut-track)" strokeWidth="18" />
           {segments.map((seg, i) => {
             const dash = (seg.percent / 100) * c;
             const el = (
@@ -258,8 +260,8 @@ export const DonutChart: React.FC<{
           })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center leading-tight pointer-events-none">
-          <span className="text-[18px] font-extrabold text-[#241008] tabular-nums">{centerTop}</span>
-          <span className="text-[11px] font-medium text-[#6E5A4F]">{centerSub}</span>
+          <span className="text-[18px] font-extrabold text-[#241008] tabular-nums">{tr(centerTop)}</span>
+          <span className="text-[11px] font-medium text-[#6E5A4F]">{tr(centerSub)}</span>
         </div>
       </div>
       <div className="w-full flex-1 space-y-2 min-w-0">
@@ -267,9 +269,9 @@ export const DonutChart: React.FC<{
           <div key={seg.label} className="flex items-center justify-between gap-2 text-[12px]">
             <span className="flex items-center gap-2 min-w-0 text-[#3E271C] font-medium">
               <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: seg.color }} />
-              <span className="truncate">{seg.label}</span>
+              <span className="truncate">{tr(seg.label)}</span>
             </span>
-            <span className="font-bold text-[#241008] tabular-nums shrink-0">{seg.value}</span>
+            <span className="font-bold text-[#241008] tabular-nums shrink-0">{tr(seg.value)}</span>
           </div>
         ))}
       </div>

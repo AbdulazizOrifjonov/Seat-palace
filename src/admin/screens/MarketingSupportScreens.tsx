@@ -34,16 +34,17 @@ import {
   ADMIN_BANNERS,
   ADMIN_DELIVERIES,
   ADMIN_DISCOUNTS,
-  ADMIN_INQUIRIES,
   ADMIN_PAYMENTS,
-  ADMIN_PROMO_CODES,
 } from '../../data/adminData';
 import { TashkentMapSVG } from '../../components/BrandIcons';
 import { DonutChart, SmoothAreaChart } from '../../components/Charts';
 import { AdminKpiCard, AdminStatusPill } from '../AdminShell';
+import { useAppPrefs } from '../../i18n/AppPrefsContext';
+import { useStore } from '../../context/StoreContext';
 
 // 45_Reviews.png / 47_Banners.png -> Bannerlar
 export const AdminBannersScreen: React.FC = () => {
+  const { tr } = useAppPrefs();
   const [tab, setTab] = useState<'all' | 'active' | 'inactive'>('all');
   const [selected, setSelected] = useState(ADMIN_BANNERS[0]);
 
@@ -57,11 +58,11 @@ export const AdminBannersScreen: React.FC = () => {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
-        <AdminKpiCard icon={<ImageIcon className="w-5 h-5 text-[#A54B23]" />} iconBg="#FBEBE2" label="Jami bannerlar" value="8" />
-        <AdminKpiCard icon={<Eye className="w-5 h-5 text-[#15803D]" />} iconBg="#E1F7E7" label="Faol bannerlar" value="6" trend="↑ +20%" />
-        <AdminKpiCard icon={<PauseCircle className="w-5 h-5 text-[#C82828]" />} iconBg="#FEE2E2" label="Nofaol bannerlar" value="2" />
-        <AdminKpiCard icon={<MousePointerClick className="w-5 h-5 text-[#7C3AED]" />} iconBg="#EFE7FE" label="Jami ko‘rishlar" value="248,630" trend="↑ +15%" />
-        <AdminKpiCard icon={<BarChart2 className="w-5 h-5 text-[#1D63D8]" />} iconBg="#E3EEFF" label="Jami bosishlar" value="12,840" trend="↑ +18%" />
+        <AdminKpiCard icon={<ImageIcon className="w-5 h-5 text-[#A54B23]" />} iconBg="#FBEBE2" label={tr("Jami bannerlar")} value="8" />
+        <AdminKpiCard icon={<Eye className="w-5 h-5 text-[#15803D]" />} iconBg="#E1F7E7" label={tr("Faol bannerlar")} value="6" trend="↑ +20%" />
+        <AdminKpiCard icon={<PauseCircle className="w-5 h-5 text-[#C82828]" />} iconBg="#FEE2E2" label={tr("Nofaol bannerlar")} value="2" />
+        <AdminKpiCard icon={<MousePointerClick className="w-5 h-5 text-[#7C3AED]" />} iconBg="#EFE7FE" label={tr("Jami ko‘rishlar")} value="248,630" trend="↑ +15%" />
+        <AdminKpiCard icon={<BarChart2 className="w-5 h-5 text-[#1D63D8]" />} iconBg="#E3EEFF" label={tr("Jami bosishlar")} value="12,840" trend="↑ +18%" />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 bg-[#FFFDFB] border border-[#EADBD0] rounded-2xl p-2.5">
@@ -83,13 +84,13 @@ export const AdminBannersScreen: React.FC = () => {
           ))}
         </div>
         <button className="px-4 py-2 rounded-xl bg-[#8E3A17] text-white text-[12.5px] font-bold">
-          + Yangi banner
+          {tr("+ Yangi banner")}
         </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-8 bg-[#FFFDFB] border border-[#EADBD0] rounded-2xl p-3 sm:p-4 overflow-x-auto min-w-0">
-          <div className="text-[15px] font-extrabold mb-3">🖼 Bannerlar ro‘yxati</div>
+          <div className="text-[15px] font-extrabold mb-3">{tr("🖼 Bannerlar ro‘yxati")}</div>
           <table className="w-full text-left text-[12px]">
             <thead>
               <tr className="border-b border-[#EFE2D7] text-[#6E5A4F]">
@@ -97,12 +98,12 @@ export const AdminBannersScreen: React.FC = () => {
                 <th className="py-2">#</th>
                 <th className="py-2">Banner (ko‘rinish)</th>
                 <th className="py-2">Nomi</th>
-                <th className="py-2">Sahifa</th>
-                <th className="py-2">Muddati</th>
-                <th className="py-2">Ko‘rishlar</th>
-                <th className="py-2">Bosishlar</th>
-                <th className="py-2">Holat</th>
-                <th className="py-2 text-right">Amallar</th>
+                <th className="py-2">{tr("Sahifa")}</th>
+                <th className="py-2">{tr("Muddati")}</th>
+                <th className="py-2">{tr("Ko‘rishlar")}</th>
+                <th className="py-2">{tr("Bosishlar")}</th>
+                <th className="py-2">{tr("Holat")}</th>
+                <th className="py-2 text-right">{tr("Amallar")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F5EAE0]">
@@ -156,7 +157,7 @@ export const AdminBannersScreen: React.FC = () => {
           className="lg:col-span-4 bg-[#FFFDFB] border border-[#EADBD0] rounded-2xl p-3 sm:p-4 space-y-3 min-w-0 animate-slide-right"
         >
           <div className="flex items-center justify-between pb-2 border-b border-[#F3E7DC]">
-            <span className="text-[14.5px] font-extrabold">🖼 Banner tafsilotlari</span>
+            <span className="text-[14.5px] font-extrabold">{tr("🖼 Banner tafsilotlari")}</span>
             <X className="w-4 h-4 text-[#7D685C]" />
           </div>
 
@@ -193,13 +194,17 @@ export const AdminBannersScreen: React.FC = () => {
 
 // 46_Discounts.png -> Chegirmalar va promo-kodlar
 export const AdminDiscountsScreen: React.FC = () => {
+  const { tr } = useAppPrefs();
+  const { promoCodes, addPromoCode } = useStore();
   const [subTab, setSubTab] = useState<'discounts' | 'promos'>('discounts');
   const [selected, setSelected] = useState(ADMIN_DISCOUNTS[0]);
+  const [newCode, setNewCode] = useState('');
+  const [newDiscount, setNewDiscount] = useState('15%');
 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
-        <AdminKpiCard icon={<Tag className="w-5 h-5 text-[#A54B23]" />} iconBg="#FBEBE2" label="Faol aksiyalar" value="12" trend="↑ +20%" />
+        <AdminKpiCard icon={<Tag className="w-5 h-5 text-[#A54B23]" />} iconBg="#FBEBE2" label={tr("Faol aksiyalar")} value="12" trend="↑ +20%" />
         <AdminKpiCard icon={<Ticket className="w-5 h-5 text-[#15803D]" />} iconBg="#E1F7E7" label="Promo-kodlar" value="8" trend="↑ +14%" />
         <AdminKpiCard icon={<Percent className="w-5 h-5 text-[#C82828]" />} iconBg="#FEE2E2" label="O‘rtacha chegirma" value="15%" />
         <AdminKpiCard icon={<ShoppingCart className="w-5 h-5 text-[#1D63D8]" />} iconBg="#E3EEFF" label="Chegirma bilan buyurtmalar" value="486" trend="↑ +18%" />
@@ -234,18 +239,18 @@ export const AdminDiscountsScreen: React.FC = () => {
         <div className="lg:col-span-8 bg-[#FFFDFB] border border-[#EADBD0] rounded-2xl p-3 sm:p-4 overflow-x-auto min-w-0">
           {subTab === 'discounts' ? (
             <>
-              <div className="text-[15px] font-extrabold mb-3">🏷 Chegirmalar ro‘yxati (12)</div>
+              <div className="text-[15px] font-extrabold mb-3">{tr("🏷 Chegirmalar ro‘yxati (12)")}</div>
               <table className="w-full text-left text-[12px]">
                 <thead>
                   <tr className="border-b border-[#EFE2D7] text-[#6E5A4F]">
                     <th className="py-2"><input type="checkbox" className="accent-[#A54B23]" /></th>
                     <th className="py-2">#</th>
                     <th className="py-2">Aksiya nomi</th>
-                    <th className="py-2">Chegirma</th>
+                    <th className="py-2">{tr("Chegirma")}</th>
                     <th className="py-2">Qo‘llanishi</th>
-                    <th className="py-2">Muddati</th>
-                    <th className="py-2">Holat</th>
-                    <th className="py-2 text-right">Amallar</th>
+                    <th className="py-2">{tr("Muddati")}</th>
+                    <th className="py-2">{tr("Holat")}</th>
+                    <th className="py-2 text-right">{tr("Amallar")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F5EAE0]">
@@ -287,20 +292,47 @@ export const AdminDiscountsScreen: React.FC = () => {
             </>
           ) : (
             <>
-              <div className="text-[15px] font-extrabold mb-3">🎟 Promo-kodlar (8)</div>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div className="text-[15px] font-extrabold">🎟 Promo-kodlar ({promoCodes.length})</div>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!newCode.trim()) return;
+                    addPromoCode({ code: newCode, discount: newDiscount, minOrder: '500,000 so‘m' });
+                    setNewCode('');
+                  }}
+                  className="flex items-center gap-1.5"
+                >
+                  <input
+                    value={newCode}
+                    onChange={(e) => setNewCode(e.target.value)}
+                    placeholder="KOD (NEW20)"
+                    className="w-28 bg-[#FAF2EB] border border-[#EADBD0] rounded-lg px-2 py-1 text-[11.5px] uppercase"
+                  />
+                  <input
+                    value={newDiscount}
+                    onChange={(e) => setNewDiscount(e.target.value)}
+                    placeholder="15%"
+                    className="w-14 bg-[#FAF2EB] border border-[#EADBD0] rounded-lg px-2 py-1 text-[11.5px]"
+                  />
+                  <button type="submit" className="px-2.5 py-1 rounded-lg bg-[#8E3A17] text-white text-[11.5px] font-bold">
+                    + Kod
+                  </button>
+                </form>
+              </div>
               <table className="w-full text-left text-[12px]">
                 <thead>
                   <tr className="border-b border-[#EFE2D7] text-[#6E5A4F]">
                     <th className="py-2">Kod</th>
-                    <th className="py-2">Chegirma</th>
+                    <th className="py-2">{tr("Chegirma")}</th>
                     <th className="py-2">Minimal buyurtma</th>
                     <th className="py-2">Ishlatilgan</th>
-                    <th className="py-2">Muddati</th>
-                    <th className="py-2">Holat</th>
+                    <th className="py-2">{tr("Muddati")}</th>
+                    <th className="py-2">{tr("Holat")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F5EAE0]">
-                  {ADMIN_PROMO_CODES.map((p) => (
+                  {promoCodes.map((p) => (
                     <tr key={p.id}>
                       <td className="py-2.5 font-mono font-extrabold text-[#A54B23]">{p.code}</td>
                       <td className="py-2.5 font-bold">{p.discount}</td>
@@ -321,7 +353,7 @@ export const AdminDiscountsScreen: React.FC = () => {
           className="lg:col-span-4 bg-[#FFFDFB] border border-[#EADBD0] rounded-2xl p-3 sm:p-4 space-y-3 min-w-0 animate-slide-right"
         >
           <div className="flex items-center justify-between pb-2 border-b border-[#F3E7DC]">
-            <span className="text-[14.5px] font-extrabold">🏷 Aksiya tafsilotlari</span>
+            <span className="text-[14.5px] font-extrabold">{tr("🏷 Aksiya tafsilotlari")}</span>
             <X className="w-4 h-4 text-[#7D685C]" />
           </div>
 
@@ -359,25 +391,28 @@ export const AdminDiscountsScreen: React.FC = () => {
 
 // 48_Inquiries.png -> Murojaatlar va so'rovlar
 export const AdminInquiriesScreen: React.FC = () => {
-  const [selected, setSelected] = useState(ADMIN_INQUIRIES[0]);
+  const { tr } = useAppPrefs();
+  const { adminInquiries, updateAdminInquiry } = useStore();
+  const [selectedId, setSelectedId] = useState(adminInquiries[0]?.id || 1);
+  const selected = adminInquiries.find((i) => i.id === selectedId) || adminInquiries[0];
 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
-        <AdminKpiCard icon={<Mail className="w-5 h-5 text-[#A54B23]" />} iconBg="#FBEBE2" label="Jami murojaatlar" value="1,264" trend="↑ +14%" />
-        <AdminKpiCard icon={<MessageSquare className="w-5 h-5 text-[#15803D]" />} iconBg="#E1F7E7" label="Yangi murojaatlar" value="86" trend="↑ +22%" />
-        <AdminKpiCard icon={<Hourglass className="w-5 h-5 text-[#C26D13]" />} iconBg="#FEF0D7" label="Ko‘rib chiqilmoqda" value="124" />
-        <AdminKpiCard icon={<CheckCircle2 className="w-5 h-5 text-[#15803D]" />} iconBg="#E1F7E7" label="Yakunlangan" value="1,018" subText="(80.5%)" />
-        <AdminKpiCard icon={<AlertCircle className="w-5 h-5 text-[#C82828]" />} iconBg="#FEE2E2" label="Hal qilinmagan" value="36" subText="(2.8%)" />
+        <AdminKpiCard icon={<Mail className="w-5 h-5 text-[#A54B23]" />} iconBg="#FBEBE2" label={tr("Jami murojaatlar")} value="1,264" trend="↑ +14%" />
+        <AdminKpiCard icon={<MessageSquare className="w-5 h-5 text-[#15803D]" />} iconBg="#E1F7E7" label={tr("Yangi murojaatlar")} value="86" trend="↑ +22%" />
+        <AdminKpiCard icon={<Hourglass className="w-5 h-5 text-[#C26D13]" />} iconBg="#FEF0D7" label={tr("Ko‘rib chiqilmoqda")} value="124" />
+        <AdminKpiCard icon={<CheckCircle2 className="w-5 h-5 text-[#15803D]" />} iconBg="#E1F7E7" label={tr("Yakunlangan")} value="1,018" subText="(80.5%)" />
+        <AdminKpiCard icon={<AlertCircle className="w-5 h-5 text-[#C82828]" />} iconBg="#FEE2E2" label={tr("Hal qilinmagan")} value="36" subText="(2.8%)" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-8 bg-[#FFFDFB] border border-[#EADBD0] rounded-2xl p-3 sm:p-4 overflow-x-auto min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div className="text-[15px] font-extrabold">✉ Murojaatlar ro‘yxati (1,264)</div>
+            <div className="text-[15px] font-extrabold">{tr("✉ Murojaatlar ro‘yxati (1,264)")}</div>
             <div className="flex items-center gap-2">
-              <button className="px-3 py-1.5 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[11.5px] font-semibold">Export (Excel)</button>
-              <button className="px-3 py-1.5 rounded-xl bg-[#8E3A17] text-white text-[11.5px] font-bold">+ Yangi murojaat</button>
+              <button className="px-3 py-1.5 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[11.5px] font-semibold">{tr("Export (Excel)")}</button>
+              <button className="px-3 py-1.5 rounded-xl bg-[#8E3A17] text-white text-[11.5px] font-bold">{tr("+ Yangi murojaat")}</button>
             </div>
           </div>
 
@@ -386,20 +421,20 @@ export const AdminInquiriesScreen: React.FC = () => {
               <tr className="border-b border-[#EFE2D7] text-[#6E5A4F]">
                 <th className="py-2"><input type="checkbox" className="accent-[#A54B23]" /></th>
                 <th className="py-2">#</th>
-                <th className="py-2">Mijoz</th>
+                <th className="py-2">{tr("Mijoz")}</th>
                 <th className="py-2">Mavzu</th>
                 <th className="py-2">Xabar (qisqacha)</th>
-                <th className="py-2">Sana</th>
-                <th className="py-2">Holat</th>
+                <th className="py-2">{tr("Sana")}</th>
+                <th className="py-2">{tr("Holat")}</th>
                 <th className="py-2">Ustuvorlik</th>
-                <th className="py-2 text-right">Amallar</th>
+                <th className="py-2 text-right">{tr("Amallar")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F5EAE0]">
-              {ADMIN_INQUIRIES.map((inq) => (
+              {adminInquiries.map((inq) => (
                 <tr
                   key={inq.id}
-                  onClick={() => setSelected(inq)}
+                  onClick={() => setSelectedId(inq.id)}
                   className={`cursor-pointer ${selected.id === inq.id ? 'bg-[#FBEBE2]/65' : 'hover:bg-[#FAF2EB]/70'}`}
                 >
                   <td className="py-2"><input type="checkbox" className="accent-[#A54B23]" /></td>
@@ -442,7 +477,7 @@ export const AdminInquiriesScreen: React.FC = () => {
           className="lg:col-span-4 bg-[#FFFDFB] border border-[#EADBD0] rounded-2xl p-3 sm:p-4 space-y-3 min-w-0 animate-slide-right"
         >
           <div className="flex items-center justify-between pb-2 border-b border-[#F3E7DC]">
-            <span className="text-[14.5px] font-extrabold">✉ Murojaat tafsilotlari</span>
+            <span className="text-[14.5px] font-extrabold">{tr("✉ Murojaat tafsilotlari")}</span>
             <X className="w-4 h-4 text-[#7D685C]" />
           </div>
 
@@ -487,11 +522,14 @@ export const AdminInquiriesScreen: React.FC = () => {
             <button className="py-2 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[11.5px] font-bold flex items-center justify-center gap-1">
               <Reply className="w-3.5 h-3.5" /> Javob
             </button>
-            <button className="py-2 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[11.5px] font-bold flex items-center justify-center gap-1">
+            <button
+              onClick={() => updateAdminInquiry(selected.id, { status: 'Yakunlangan' })}
+              className="py-2 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[11.5px] font-bold flex items-center justify-center gap-1"
+            >
               <Check className="w-3.5 h-3.5" /> Yakunlash
             </button>
             <button className="py-2 rounded-xl bg-[#FEE2E2] text-[#C82828] text-[11.5px] font-bold flex items-center justify-center gap-1">
-              <Trash2 className="w-3.5 h-3.5" /> O‘chirish
+              <Trash2 className="w-3.5 h-3.5" /> {tr("O‘chirish")}
             </button>
           </div>
         </div>
@@ -502,6 +540,7 @@ export const AdminInquiriesScreen: React.FC = () => {
 
 // 49_Payments.png -> To'lovlar
 export const AdminPaymentsScreen: React.FC = () => {
+  const { tr } = useAppPrefs();
   const [selected, setSelected] = useState(ADMIN_PAYMENTS[0]);
   const payChart = [
     { label: 'Iyul', value: 2100000 },
@@ -515,10 +554,10 @@ export const AdminPaymentsScreen: React.FC = () => {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-        <AdminKpiCard icon={<CreditCard className="w-5 h-5 text-[#A54B23]" />} iconBg="#FBEBE2" label="Jami to‘lovlar" value="27,200,000 so‘m" trend="↑ +18%" />
-        <AdminKpiCard icon={<CheckCircle2 className="w-5 h-5 text-[#15803D]" />} iconBg="#E1F7E7" label="Muvaffaqiyatli" value="25,940,000 so‘m" subText="(95.4%)" />
-        <AdminKpiCard icon={<Clock className="w-5 h-5 text-[#C26D13]" />} iconBg="#FEF0D7" label="Kutilmoqda" value="860,000 so‘m" subText="(3.2%)" />
-        <AdminKpiCard icon={<RefreshCw className="w-5 h-5 text-[#C82828]" />} iconBg="#FEE2E2" label="Qaytarilgan" value="400,000 so‘m" subText="(1.4%)" />
+        <AdminKpiCard icon={<CreditCard className="w-5 h-5 text-[#A54B23]" />} iconBg="#FBEBE2" label={tr("Jami to‘lovlar")} value="27,200,000 so‘m" trend="↑ +18%" />
+        <AdminKpiCard icon={<CheckCircle2 className="w-5 h-5 text-[#15803D]" />} iconBg="#E1F7E7" label={tr("Muvaffaqiyatli")} value="25,940,000 so‘m" subText="(95.4%)" />
+        <AdminKpiCard icon={<Clock className="w-5 h-5 text-[#C26D13]" />} iconBg="#FEF0D7" label={tr("Kutilmoqda")} value="860,000 so‘m" subText="(3.2%)" />
+        <AdminKpiCard icon={<RefreshCw className="w-5 h-5 text-[#C82828]" />} iconBg="#FEE2E2" label={tr("Qaytarilgan")} value="400,000 so‘m" subText="(1.4%)" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -536,17 +575,17 @@ export const AdminPaymentsScreen: React.FC = () => {
             </div>
 
             <div className="bg-[#FFFDFB] border border-[#EADBD0] rounded-2xl p-4">
-              <div className="text-[14.5px] font-extrabold mb-2">💳 To‘lov usullari bo‘yicha</div>
+              <div className="text-[14.5px] font-extrabold mb-2">{tr("💳 To‘lov usullari bo‘yicha")}</div>
               <DonutChart
                 centerTop="27.2M"
-                centerSub="so‘m"
+                centerSub={tr("so‘m")}
                 size={130}
                 segments={[
                   { label: 'Click', value: '48.6%', percent: 48.6, color: '#38B000' },
                   { label: 'Payme', value: '26.4%', percent: 26.4, color: '#2563EB' },
                   { label: 'Uzcard', value: '12.1%', percent: 12.1, color: '#8B5CF6' },
                   { label: 'Humo', value: '8.7%', percent: 8.7, color: '#F97316' },
-                  { label: 'Naqd', value: '4.2%', percent: 4.2, color: '#C7BDB6' },
+                  { label: tr("Naqd"), value: '4.2%', percent: 4.2, color: '#C7BDB6' },
                 ]}
               />
             </div>
@@ -554,23 +593,23 @@ export const AdminPaymentsScreen: React.FC = () => {
 
           <div className="bg-[#FFFDFB] border border-[#EADBD0] rounded-2xl p-3 sm:p-4 overflow-x-auto min-w-0">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[15px] font-extrabold">💳 To‘lovlar ro‘yxati (1,284)</span>
+              <span className="text-[15px] font-extrabold">{tr("💳 To‘lovlar ro‘yxati (1,284)")}</span>
               <div className="flex gap-2">
-                <button className="px-3 py-1.5 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[11.5px] font-semibold">Export (Excel)</button>
-                <button className="px-3 py-1.5 rounded-xl bg-[#8E3A17] text-white text-[11.5px] font-bold">+ Yangi to‘lov</button>
+                <button className="px-3 py-1.5 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[11.5px] font-semibold">{tr("Export (Excel)")}</button>
+                <button className="px-3 py-1.5 rounded-xl bg-[#8E3A17] text-white text-[11.5px] font-bold">{tr("+ Yangi to‘lov")}</button>
               </div>
             </div>
             <table className="w-full min-w-[740px] text-left text-[11.5px]">
               <thead>
                 <tr className="border-b border-[#EFE2D7] text-[#6E5A4F]">
                   <th className="py-2">#</th>
-                  <th className="py-2">Tranzaksiya ID</th>
+                  <th className="py-2">{tr("Tranzaksiya ID")}</th>
                   <th className="py-2">Buyurtma</th>
-                  <th className="py-2">Mijoz</th>
-                  <th className="py-2">To‘lov usuli</th>
-                  <th className="py-2">Summa</th>
-                  <th className="py-2">Holat</th>
-                  <th className="py-2">Sana</th>
+                  <th className="py-2">{tr("Mijoz")}</th>
+                  <th className="py-2">{tr("To‘lov usuli")}</th>
+                  <th className="py-2">{tr("Summa")}</th>
+                  <th className="py-2">{tr("Holat")}</th>
+                  <th className="py-2">{tr("Sana")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F5EAE0]">
@@ -606,7 +645,7 @@ export const AdminPaymentsScreen: React.FC = () => {
           className="lg:col-span-4 bg-[#FFFDFB] border border-[#EADBD0] rounded-2xl p-3 sm:p-4 space-y-3 min-w-0 animate-slide-right"
         >
           <div className="flex items-center justify-between pb-2 border-b border-[#F3E7DC]">
-            <span className="text-[14.5px] font-extrabold">💳 To‘lov tafsilotlari</span>
+            <span className="text-[14.5px] font-extrabold">{tr("💳 To‘lov tafsilotlari")}</span>
             <X className="w-4 h-4 text-[#7D685C]" />
           </div>
 
@@ -617,14 +656,14 @@ export const AdminPaymentsScreen: React.FC = () => {
 
           <div className="space-y-2 text-[12px] pt-1">
             <div className="flex justify-between"><span className="text-[#6E5A4F]">Buyurtma raqami:</span><span className="font-bold text-[#A54B23] underline">{selected.orderId}</span></div>
-            <div className="flex justify-between"><span className="text-[#6E5A4F]">Mijoz:</span><span className="font-bold">{selected.customer}</span></div>
-            <div className="flex justify-between"><span className="text-[#6E5A4F]">To‘lov usuli:</span><span className="font-bold">{selected.method}</span></div>
+            <div className="flex justify-between"><span className="text-[#6E5A4F]">{tr("Mijoz:")}</span><span className="font-bold">{selected.customer}</span></div>
+            <div className="flex justify-between"><span className="text-[#6E5A4F]">{tr("To‘lov usuli:")}</span><span className="font-bold">{selected.method}</span></div>
             <div className="flex justify-between"><span className="text-[#6E5A4F]">Summa:</span><span className="font-extrabold">{selected.amount}</span></div>
             <div className="flex justify-between"><span className="text-[#6E5A4F]">Sana va vaqt:</span><span>{selected.date}</span></div>
           </div>
 
           <div className="bg-[#FAF2EB] border border-[#EADBD0] rounded-xl p-3 space-y-1.5 text-[11.5px]">
-            <div className="font-extrabold">Tranzaksiya ma’lumotlari</div>
+            <div className="font-extrabold">{tr("Tranzaksiya ma’lumotlari")}</div>
             <div className="flex justify-between"><span className="text-[#6E5A4F]">Provider ID:</span><span className="font-mono">{selected.providerId}</span></div>
             <div className="flex justify-between"><span className="text-[#6E5A4F]">Transaction ID:</span><span className="font-mono">{selected.refId}</span></div>
             <div className="flex justify-between"><span className="text-[#6E5A4F]">To‘lov turi:</span><span>{selected.payType}</span></div>
@@ -650,16 +689,17 @@ export const AdminPaymentsScreen: React.FC = () => {
 
 // 50_Delivery_Management.png -> Yetkazib berishni boshqarish
 export const AdminDeliveryScreen: React.FC = () => {
+  const { tr } = useAppPrefs();
   const [selected, setSelected] = useState(ADMIN_DELIVERIES[1]); // #SS-01840
 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
-        <AdminKpiCard icon={<Truck className="w-5 h-5 text-[#A54B23]" />} iconBg="#FBEBE2" label="Jami yetkazib berishlar" value="1,842" trend="↑ +18%" />
-        <AdminKpiCard icon={<CheckCircle2 className="w-5 h-5 text-[#15803D]" />} iconBg="#E1F7E7" label="Yetkazilgan" value="1,524" subText="(82.7%)" />
-        <AdminKpiCard icon={<Truck className="w-5 h-5 text-[#C26D13]" />} iconBg="#FEF0D7" label="Jarayonda" value="186" subText="(10.1%)" />
-        <AdminKpiCard icon={<Clock className="w-5 h-5 text-[#C26D13]" />} iconBg="#FEF0D7" label="Kechikkan" value="64" subText="(3.5%)" />
-        <AdminKpiCard icon={<XCircle className="w-5 h-5 text-[#C82828]" />} iconBg="#FEE2E2" label="Bekor qilingan" value="68" subText="(3.7%)" />
+        <AdminKpiCard icon={<Truck className="w-5 h-5 text-[#A54B23]" />} iconBg="#FBEBE2" label={tr("Jami yetkazib berishlar")} value="1,842" trend="↑ +18%" />
+        <AdminKpiCard icon={<CheckCircle2 className="w-5 h-5 text-[#15803D]" />} iconBg="#E1F7E7" label={tr("Yetkazilgan")} value="1,524" subText="(82.7%)" />
+        <AdminKpiCard icon={<Truck className="w-5 h-5 text-[#C26D13]" />} iconBg="#FEF0D7" label={tr("Jarayonda")} value="186" subText="(10.1%)" />
+        <AdminKpiCard icon={<Clock className="w-5 h-5 text-[#C26D13]" />} iconBg="#FEF0D7" label={tr("Kechikkan")} value="64" subText="(3.5%)" />
+        <AdminKpiCard icon={<XCircle className="w-5 h-5 text-[#C82828]" />} iconBg="#FEE2E2" label={tr("Bekor qilingan")} value="68" subText="(3.7%)" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -672,10 +712,10 @@ export const AdminDeliveryScreen: React.FC = () => {
                 centerSub="buyurtma"
                 size={130}
                 segments={[
-                  { label: 'Yetkazilgan', value: '1,524 (82.7%)', percent: 82.7, color: '#38B000' },
-                  { label: 'Jarayonda', value: '186 (10.1%)', percent: 10.1, color: '#2563EB' },
-                  { label: 'Kechikkan', value: '64 (3.5%)', percent: 3.5, color: '#F97316' },
-                  { label: 'Bekor qilingan', value: '68 (3.7%)', percent: 3.7, color: '#EF4444' },
+                  { label: tr("Yetkazilgan"), value: '1,524 (82.7%)', percent: 82.7, color: '#38B000' },
+                  { label: tr("Jarayonda"), value: '186 (10.1%)', percent: 10.1, color: '#2563EB' },
+                  { label: tr("Kechikkan"), value: '64 (3.5%)', percent: 3.5, color: '#F97316' },
+                  { label: tr("Bekor qilingan"), value: '68 (3.7%)', percent: 3.7, color: '#EF4444' },
                 ]}
               />
             </div>
@@ -692,20 +732,20 @@ export const AdminDeliveryScreen: React.FC = () => {
             <div className="flex items-center justify-between mb-3">
               <span className="text-[15px] font-extrabold">📦 Yetkazib berish buyurtmalari (1,842)</span>
               <div className="flex gap-2">
-                <button className="px-3 py-1.5 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[11.5px] font-semibold">Export (Excel)</button>
-                <button className="px-3 py-1.5 rounded-xl bg-[#8E3A17] text-white text-[11.5px] font-bold">+ Yangi yetkazib berish</button>
+                <button className="px-3 py-1.5 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[11.5px] font-semibold">{tr("Export (Excel)")}</button>
+                <button className="px-3 py-1.5 rounded-xl bg-[#8E3A17] text-white text-[11.5px] font-bold">{tr("+ Yangi yetkazib berish")}</button>
               </div>
             </div>
             <table className="w-full min-w-[740px] text-left text-[11.5px]">
               <thead>
                 <tr className="border-b border-[#EFE2D7] text-[#6E5A4F]">
                   <th className="py-2">#</th>
-                  <th className="py-2">Buyurtma ID</th>
-                  <th className="py-2">Mijoz</th>
-                  <th className="py-2">Manzil</th>
-                  <th className="py-2">Kuryer</th>
-                  <th className="py-2">Holat</th>
-                  <th className="py-2">Vaqt</th>
+                  <th className="py-2">{tr("Buyurtma ID")}</th>
+                  <th className="py-2">{tr("Mijoz")}</th>
+                  <th className="py-2">{tr("Manzil")}</th>
+                  <th className="py-2">{tr("Kuryer")}</th>
+                  <th className="py-2">{tr("Holat")}</th>
+                  <th className="py-2">{tr("Vaqt")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F5EAE0]">
@@ -740,7 +780,7 @@ export const AdminDeliveryScreen: React.FC = () => {
           className="lg:col-span-4 bg-[#FFFDFB] border border-[#EADBD0] rounded-2xl p-3 sm:p-4 space-y-3 min-w-0 animate-slide-right"
         >
           <div className="flex items-center justify-between pb-2 border-b border-[#F3E7DC]">
-            <span className="text-[14.5px] font-extrabold">🚚 Yetkazib berish tafsilotlari</span>
+            <span className="text-[14.5px] font-extrabold">{tr("🚚 Yetkazib berish tafsilotlari")}</span>
             <X className="w-4 h-4 text-[#7D685C]" />
           </div>
 
@@ -763,9 +803,9 @@ export const AdminDeliveryScreen: React.FC = () => {
           </div>
 
           <div className="space-y-1.5 text-[12px]">
-            <div className="flex justify-between"><span className="text-[#6E5A4F]">Mijoz:</span><span className="font-bold">{selected.customer}</span></div>
-            <div className="flex justify-between"><span className="text-[#6E5A4F]">Telefon:</span><span>{selected.phone}</span></div>
-            <div className="flex justify-between"><span className="text-[#6E5A4F]">Manzil:</span><span className="font-semibold text-right">{selected.address}</span></div>
+            <div className="flex justify-between"><span className="text-[#6E5A4F]">{tr("Mijoz:")}</span><span className="font-bold">{selected.customer}</span></div>
+            <div className="flex justify-between"><span className="text-[#6E5A4F]">{tr("Telefon:")}</span><span>{selected.phone}</span></div>
+            <div className="flex justify-between"><span className="text-[#6E5A4F]">{tr("Manzil:")}</span><span className="font-semibold text-right">{selected.address}</span></div>
             <div className="flex justify-between items-center">
               <span className="text-[#6E5A4F]">Kuryer:</span>
               <span className="flex items-center gap-1.5 font-bold">
@@ -780,10 +820,10 @@ export const AdminDeliveryScreen: React.FC = () => {
           <div className="pt-2 border-t border-[#F3E7DC] space-y-2 text-[11.5px]">
             <div className="font-extrabold">🚚 Yetkazib berish jarayoni</div>
             {[
-              { label: 'Buyurtma qabul qilindi', time: '17 Dec, 14:25', done: true },
+              { label: tr("Buyurtma qabul qilindi"), time: '17 Dec, 14:25', done: true },
               { label: 'Kuryerga biriktirildi', time: '17 Dec, 14:40', done: true },
               { label: 'Yetkazib berilmoqda', time: '17 Dec, 15:10', active: true },
-              { label: 'Yetkazildi', time: '—', done: false },
+              { label: tr("Yetkazildi"), time: '—', done: false },
             ].map((s) => (
               <div key={s.label} className="flex items-center justify-between">
                 <span className="flex items-center gap-2">

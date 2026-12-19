@@ -204,15 +204,15 @@ export const TashkentMapSVG: React.FC<{
   return (
     <svg viewBox="0 0 420 200" className="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice">
       {/* Base warm map land */}
-      <rect width="420" height="200" fill="#F2EAE0" />
+      <rect width="420" height="200" fill="var(--ss-map-bg)" />
       {/* Park blocks */}
-      <polygon points="40,25 110,18 122,68 48,75" fill="#DAE5CA" />
-      <polygon points="245,95 310,88 320,132 252,140" fill="#DAE5CA" />
-      <polygon points="150,130 198,125 206,165 154,170" fill="#DAE5CA" />
+      <polygon points="40,25 110,18 122,68 48,75" fill="var(--ss-map-park)" />
+      <polygon points="245,95 310,88 320,132 252,140" fill="var(--ss-map-park)" />
+      <polygon points="150,130 198,125 206,165 154,170" fill="var(--ss-map-park)" />
       {/* River / Canal */}
-      <path d="M180 0 C175 55, 225 90, 210 140 C200 172, 175 190, 165 200" stroke="#C5DCE8" strokeWidth="14" fill="none" />
+      <path d="M180 0 C175 55, 225 90, 210 140 C200 172, 175 190, 165 200" stroke="var(--ss-map-water)" strokeWidth="14" fill="none" />
       {/* Secondary street grid */}
-      <g stroke="#E6DACD" strokeWidth="2.5" fill="none">
+      <g stroke="var(--ss-map-grid)" strokeWidth="2.5" fill="none">
         <path d="M0 40 L420 65" />
         <path d="M0 95 L420 82" />
         <path d="M0 148 L420 132" />
@@ -222,7 +222,7 @@ export const TashkentMapSVG: React.FC<{
         <path d="M355 0 L340 200" />
       </g>
       {/* Main white roads */}
-      <g stroke="#FFFFFF" strokeWidth="5.5" fill="none" strokeLinecap="round">
+      <g stroke="var(--ss-map-road)" strokeWidth="5.5" fill="none" strokeLinecap="round">
         <path d="M0 72 Q120 60 220 96 T420 108" />
         <path d="M105 0 L155 200" />
         <path d="M295 0 L245 200" />
@@ -339,7 +339,7 @@ export const UzbekistanMapSVG: React.FC<{ activeRegion?: string; onSelect?: (nam
             key={r.name}
             d={r.d}
             fill={isActive ? '#A54B23' : r.fill}
-            stroke="#FDF8F3"
+            stroke="var(--ss-map-stroke)"
             strokeWidth="2"
             className="cursor-pointer transition-colors hover:opacity-90"
             onClick={() => onSelect?.(r.name)}

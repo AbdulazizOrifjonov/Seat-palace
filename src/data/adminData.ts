@@ -28,10 +28,20 @@ export const TOP_SELLING_PRODUCTS = [
 
 export const ADMIN_PRODUCTS = [
   { id: 1, sku: 'SS-001', name: 'Lounge kreslo', category: 'Kreslolar', price: 3600000, stock: 42, status: 'Faol' as const, image: '/assets/prod_terracotta_chair.jpg', brand: 'Seat & Space', minStock: 10 },
-  { id: 2, sku: 'SS-002', name: 'Ofis kreslosi', category: 'Kreslolar', price: 2450000, stock: 86, status: 'Faol' as const, image: '/assets/prod_office_chair.jpg', brand: 'Seat & Space', minStock: 15 },
-  { id: 3, sku: 'SS-003', name: 'Divan (3 o‘rinli)', category: 'Divanlar', price: 8900000, stock: 27, status: 'Faol' as const, image: '/assets/prod_modena_sofa.jpg', brand: 'Seat & Space', minStock: 10 },
-  { id: 4, sku: 'SS-004', name: 'Jurnal stol', category: 'Stollar', price: 1250000, stock: 63, status: 'Faol' as const, image: '/assets/prod_round_table.jpg', brand: 'IKEA', minStock: 15 },
+  { id: 2, sku: 'SS-002', name: 'Ofis kreslosi (Oxford)', category: 'Kreslolar', price: 4250000, stock: 64, status: 'Faol' as const, image: '/assets/prod_exec_chair.jpg', brand: 'Seat & Space', minStock: 15 },
+  { id: 3, sku: 'SS-003', name: 'Divan (3 o‘rinli Modena)', category: 'Divanlar', price: 8900000, stock: 27, status: 'Faol' as const, image: '/assets/prod_modena_sofa.jpg', brand: 'Seat & Space', minStock: 10 },
+  { id: 4, sku: 'SS-004', name: 'Jurnal stol (Duomo)', category: 'Stollar', price: 3150000, stock: 38, status: 'Faol' as const, image: '/assets/prod_nesting_tables.jpg', brand: 'IKEA', minStock: 12 },
   { id: 5, sku: 'SS-005', name: 'Oshxona stuli', category: 'Stullar', price: 980000, stock: 120, status: 'Nofaol' as const, image: '/assets/prod_dining_chair.jpg', brand: 'IKEA', minStock: 20 },
+  { id: 6, sku: 'SS-006', name: 'Arch Walnut kitob javoni', category: 'Aksessuarlar', price: 4650000, stock: 24, status: 'Faol' as const, image: '/assets/prod_arch_bookcase.jpg', brand: 'Seat & Space', minStock: 8 },
+  { id: 7, sku: 'SS-007', name: 'Milano ovqatlanish to‘plami', category: 'Stollar', price: 11200000, stock: 16, status: 'Faol' as const, image: '/assets/prod_milano_dining.jpg', brand: 'Seat & Space', minStock: 6 },
+  { id: 8, sku: 'SS-008', name: 'Soleil pardoz stoli', category: 'Stollar', price: 5900000, stock: 19, status: 'Faol' as const, image: '/assets/prod_soleil_vanity.jpg', brand: 'Seat & Space', minStock: 8 },
+  { id: 9, sku: 'SS-009', name: 'Sierra bar stullari (2x)', category: 'Stullar', price: 2950000, stock: 48, status: 'Faol' as const, image: '/assets/prod_bar_stools.jpg', brand: 'Seat & Space', minStock: 12 },
+  { id: 10, sku: 'SS-010', name: 'Bologna baxmal divan', category: 'Divanlar', price: 6400000, stock: 22, status: 'Faol' as const, image: '/assets/prod_velvet_loveseat.jpg', brand: 'Seat & Space', minStock: 8 },
+  { id: 11, sku: 'SS-011', name: 'Verona terassa divani', category: 'Divanlar', price: 8400000, stock: 11, status: 'Faol' as const, image: '/assets/prod_verona_outdoor.jpg', brand: 'IKEA', minStock: 6 },
+  { id: 12, sku: 'SS-012', name: 'Sienna travertin chirog‘i', category: 'Aksessuarlar', price: 1150000, stock: 54, status: 'Faol' as const, image: '/assets/prod_travertine_lamp.jpg', brand: 'Xiaomi', minStock: 15 },
+  { id: 13, sku: 'SS-013', name: 'Norden dahliz skameykasi', category: 'Stullar', price: 2450000, stock: 31, status: 'Faol' as const, image: '/assets/prod_entry_bench.jpg', brand: 'IKEA', minStock: 10 },
+  { id: 14, sku: 'SS-014', name: 'Aura yotoqxona tumbasi', category: 'Aksessuarlar', price: 1950000, stock: 39, status: 'Faol' as const, image: '/assets/prod_aura_nightstand.jpg', brand: 'Seat & Space', minStock: 10 },
+  { id: 15, sku: 'SS-015', name: 'Artisan keramik dekor', category: 'Aksessuarlar', price: 760000, stock: 75, status: 'Faol' as const, image: '/assets/prod_ceramic_decor.jpg', brand: 'Seat & Space', minStock: 20 },
 ];
 
 export const ADMIN_CATEGORIES = [
@@ -58,10 +68,13 @@ export const ADMIN_BRANDS = [
 
 export const INVENTORY_ITEMS = [
   { id: 1, name: 'Lounge kreslo', sku: 'SS-001', category: 'Kreslolar', brand: 'Seat & Space', warehouse: 'Asosiy ombor', stock: 42, min: 10, status: 'Mavjud' as const, image: '/assets/prod_terracotta_chair.jpg' },
-  { id: 2, name: 'Divan (3 o‘rinli)', sku: 'SS-002', category: 'Divanlar', brand: 'Seat & Space', warehouse: 'Asosiy ombor', stock: 8, min: 10, status: 'Kam qoldiq' as const, image: '/assets/prod_modena_sofa.jpg' },
-  { id: 3, name: 'Stul (yog‘och)', sku: 'SS-003', category: 'Stullar', brand: 'IKEA', warehouse: 'Sergeli ombori', stock: 0, min: 5, status: 'Tugagan' as const, image: '/assets/prod_dining_chair.jpg' },
-  { id: 4, name: 'Stol (kofe)', sku: 'SS-004', category: 'Stollar', brand: 'IKEA', warehouse: 'Asosiy ombor', stock: 56, min: 15, status: 'Mavjud' as const, image: '/assets/prod_round_table.jpg' },
-  { id: 5, name: 'Pol lampasi', sku: 'SS-005', category: 'Aksessuarlar', brand: 'Xiaomi', warehouse: 'Yunusobod ombori', stock: 12, min: 10, status: 'Mavjud' as const, image: '/assets/prod_arco_lamp.jpg' },
+  { id: 2, name: 'Divan (3 o‘rinli)', sku: 'SS-003', category: 'Divanlar', brand: 'Seat & Space', warehouse: 'Asosiy ombor', stock: 8, min: 10, status: 'Kam qoldiq' as const, image: '/assets/prod_modena_sofa.jpg' },
+  { id: 3, name: 'Stul (yog‘och)', sku: 'SS-005', category: 'Stullar', brand: 'IKEA', warehouse: 'Sergeli ombori', stock: 0, min: 5, status: 'Tugagan' as const, image: '/assets/prod_dining_chair.jpg' },
+  { id: 4, name: 'Duomo jurnal stoli', sku: 'SS-004', category: 'Stollar', brand: 'IKEA', warehouse: 'Asosiy ombor', stock: 38, min: 15, status: 'Mavjud' as const, image: '/assets/prod_nesting_tables.jpg' },
+  { id: 5, name: 'Sienna travertin chirog‘i', sku: 'SS-012', category: 'Aksessuarlar', brand: 'Xiaomi', warehouse: 'Yunusobod ombori', stock: 54, min: 10, status: 'Mavjud' as const, image: '/assets/prod_travertine_lamp.jpg' },
+  { id: 6, name: 'Arch Walnut kitob javoni', sku: 'SS-006', category: 'Aksessuarlar', brand: 'Seat & Space', warehouse: 'Asosiy ombor', stock: 24, min: 8, status: 'Mavjud' as const, image: '/assets/prod_arch_bookcase.jpg' },
+  { id: 7, name: 'Milano ovqatlanish to‘plami', sku: 'SS-007', category: 'Stollar', brand: 'Seat & Space', warehouse: 'Sergeli ombori', stock: 16, min: 6, status: 'Mavjud' as const, image: '/assets/prod_milano_dining.jpg' },
+  { id: 8, name: 'Sierra bar stullari', sku: 'SS-009', category: 'Stullar', brand: 'Seat & Space', warehouse: 'Yunusobod ombori', stock: 9, min: 12, status: 'Kam qoldiq' as const, image: '/assets/prod_bar_stools.jpg' },
 ];
 
 export const ADMIN_ORDERS = [

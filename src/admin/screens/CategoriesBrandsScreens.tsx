@@ -30,46 +30,78 @@ import {
   Upload,
   XCircle,
 } from 'lucide-react';
-import { ADMIN_BRANDS, ADMIN_CATEGORIES, INVENTORY_ITEMS } from '../../data/adminData';
+import { ADMIN_BRANDS } from '../../data/adminData';
 import { AdminBrandLogo } from '../../components/BrandIcons';
 import { DonutChart, SmoothAreaChart } from '../../components/Charts';
 import type { AdminScreenId } from '../../types';
 import { AdminKpiCard, AdminStatusPill } from '../AdminShell';
+import { useAppPrefs } from '../../i18n/AppPrefsContext';
+import { useStore } from '../../context/StoreContext';
+
+const PRESET_CAT_IMAGES = [
+  '/assets/cat_living.jpg',
+  '/assets/cat_bedroom.jpg',
+  '/assets/cat_dining.jpg',
+  '/assets/cat_office.jpg',
+  '/assets/cat_outdoor.jpg',
+  '/assets/cat_storage.jpg',
+  '/assets/cat_lighting.jpg',
+  '/assets/cat_decor.jpg',
+];
 
 // 37_Categories.png
-export const AdminCategoriesScreen: React.FC<{ onNavigate: (s: AdminScreenId) => void }> = ({
+export const AdminCategoriesScreen: React.FC<{
+  onNavigate: (s: AdminScreenId) => void;
+  onToast?: (t: string) => void;
+}> = ({
   onNavigate,
+  onToast,
 }) => {
-  const [selected, setSelected] = useState(ADMIN_CATEGORIES[0]);
-  const [catName, setCatName] = useState('Kreslolar');
-  const [catSlug, setCatSlug] = useState('kreslolar');
-  const [catDesc, setCatDesc] = useState('Uy va ofis uchun qulay kreslolar.');
+  const { tr } = useAppPrefs();
+  const {
+    adminCategories,
+    updateAdminCategory,
+    duplicateAdminCategory,
+    deleteAdminCategory,
+  } = useStore();
+  const [selected, setSelected] = useState(adminCategories[0]);
+  const [catName, setCatName] = useState(adminCategories[0]?.name || 'Kreslolar');
+  const [catSlug, setCatSlug] = useState(adminCategories[0]?.slug.replace('/', '') || 'kreslolar');
+  const [catDesc, setCatDesc] = useState(adminCategories[0]?.description || 'Uy va ofis uchun qulay kreslolar.');
+  const [catImage, setCatImage] = useState(adminCategories[0]?.image || '/assets/cat_living.jpg');
   const [active, setActive] = useState(true);
+
+  const selectCategory = (c: typeof adminCategories[number]) => {
+    setSelected(c);
+    setCatName(c.name);
+    setCatSlug(c.slug.replace('/', ''));
+    setCatDesc(c.description);
+    setCatImage(c.image);
+    setActive(c.status === 'Faol');
+  };
+
+  const activeCatsCount = adminCategories.filter((c) => c.status === 'Faol').length;
 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-        <AdminKpiCard icon={<Layers className="w-6 h-6 text-[#A54B23]" />} iconBg="#FBEBE2" label="Jami kategoriyalar" value="8" trend="↑ +14%" />
-        <AdminKpiCard icon={<Box className="w-6 h-6 text-[#C26D13]" />} iconBg="#FEF0D7" label="Jami mahsulotlar" value="1,356" trend="↑ +6%" />
-        <AdminKpiCard icon={<Eye className="w-6 h-6 text-[#15803D]" />} iconBg="#E1F7E7" label="Faol kategoriyalar" value="7" />
-        <AdminKpiCard icon={<PauseCircle className="w-6 h-6 text-[#C82828]" />} iconBg="#FEE2E2" label="Nofaol kategoriyalar" value="1" />
+        <AdminKpiCard icon={<Layers className="w-6 h-6 text-[#A54B23]" />} iconBg="#FBEBE2" label={tr("Jami kategoriyalar")} value={String(adminCategories.length)} trend="↑ +14%" />
+        <AdminKpiCard icon={<Box className="w-6 h-6 text-[#C26D13]" />} iconBg="#FEF0D7" label={tr("Jami mahsulotlar")} value="1,356" trend="↑ +6%" />
+        <AdminKpiCard icon={<Eye className="w-6 h-6 text-[#15803D]" />} iconBg="#E1F7E7" label={tr("Faol kategoriyalar")} value={String(activeCatsCount)} />
+        <AdminKpiCard icon={<PauseCircle className="w-6 h-6 text-[#C82828]" />} iconBg="#FEE2E2" label={tr("Nofaol kategoriyalar")} value={String(adminCategories.length - activeCatsCount)} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-2 bg-[#FFFDFB] border border-[#EADBD0] rounded-2xl p-3 space-y-1.5 min-w-0">
-          <div className="text-[13.5px] font-extrabold mb-2">Kategoriyalar ro‘yxati</div>
+          <div className="text-[13.5px] font-extrabold mb-2">{tr("Kategoriyalar ro‘yxati")}</div>
           <div className="px-2.5 py-2 rounded-xl bg-[#A54B23] text-white text-[12px] font-bold flex justify-between">
-            <span>Barchasi</span>
-            <span>8</span>
+            <span>{tr("Barchasi")}</span>
+            <span>{adminCategories.length}</span>
           </div>
-          {ADMIN_CATEGORIES.slice(0, 7).map((c) => (
+          {adminCategories.slice(0, 8).map((c) => (
             <button
               key={c.id}
-              onClick={() => {
-                setSelected(c);
-                setCatName(c.name);
-                setCatSlug(c.slug.replace('/', ''));
-              }}
+              onClick={() => selectCategory(c)}
               className="w-full px-2.5 py-2 rounded-xl bg-[#FAF2EB] hover:bg-[#F3E4D7] text-[12px] font-semibold flex justify-between"
             >
               <span className="truncate">{c.name}</span>
@@ -81,20 +113,20 @@ export const AdminCategoriesScreen: React.FC<{ onNavigate: (s: AdminScreenId) =>
         <div className="lg:col-span-7 bg-[#FFFDFB] border border-[#EADBD0] rounded-2xl p-3 sm:p-4 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div className="text-[15px] font-extrabold flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#A54B23]" /> Kategoriyalar (8)
+              <Layers className="w-4 h-4 text-[#A54B23]" /> {tr("Kategoriyalar")} ({adminCategories.length})
             </div>
             <div className="flex items-center gap-2">
               <button className="px-2.5 py-1.5 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[11.5px] font-semibold">
-                Import (Excel)
+                {tr("Import (Excel)")}
               </button>
               <button className="px-2.5 py-1.5 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[11.5px] font-semibold">
-                Export (Excel)
+                {tr("Export (Excel)")}
               </button>
               <button
                 onClick={() => onNavigate('add-category')}
                 className="px-3 py-1.5 rounded-xl bg-[#8E3A17] text-white text-[11.5px] font-bold"
               >
-                + Yangi kategoriya
+                {tr("+ Yangi kategoriya")}
               </button>
             </div>
           </div>
@@ -104,16 +136,20 @@ export const AdminCategoriesScreen: React.FC<{ onNavigate: (s: AdminScreenId) =>
                 <tr className="border-b border-[#EFE2D7] text-[#6E5A4F]">
                   <th className="py-2"><input type="checkbox" className="accent-[#A54B23]" /></th>
                   <th className="py-2">#</th>
-                  <th className="py-2">Kategoriya</th>
+                  <th className="py-2">{tr("Kategoriya")}</th>
                   <th className="py-2">Tavsif</th>
-                  <th className="py-2">Mahsulotlar</th>
-                  <th className="py-2">Holat</th>
-                  <th className="py-2 text-right">Amallar</th>
+                  <th className="py-2">{tr("Mahsulotlar")}</th>
+                  <th className="py-2">{tr("Holat")}</th>
+                  <th className="py-2 text-right">{tr("Amallar")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F5EAE0]">
-                {ADMIN_CATEGORIES.map((c) => (
-                  <tr key={c.id} className="hover:bg-[#FAF2EB]/70">
+                {adminCategories.map((c) => (
+                  <tr
+                    key={c.id}
+                    onClick={() => selectCategory(c)}
+                    className={`cursor-pointer ${selected?.id === c.id ? 'bg-[#FBEBE2]/55' : 'hover:bg-[#FAF2EB]/70'}`}
+                  >
                     <td className="py-2"><input type="checkbox" className="accent-[#A54B23]" /></td>
                     <td className="py-2 font-semibold">{c.id}</td>
                     <td className="py-2">
@@ -129,10 +165,10 @@ export const AdminCategoriesScreen: React.FC<{ onNavigate: (s: AdminScreenId) =>
                     <td className="py-2 font-bold tabular-nums">{c.products}</td>
                     <td className="py-2"><AdminStatusPill status={c.status} /></td>
                     <td className="py-2 text-right">
-                      <div className="inline-flex gap-1">
-                        <button className="p-1 rounded bg-[#FAF2EB]"><Pencil className="w-3.5 h-3.5" /></button>
-                        <button className="p-1 rounded bg-[#FAF2EB]"><Copy className="w-3.5 h-3.5" /></button>
-                        <button className="p-1 rounded bg-[#FEE2E2] text-[#C82828]"><Trash2 className="w-3.5 h-3.5" /></button>
+                      <div className="inline-flex gap-1" onClick={(e) => e.stopPropagation()}>
+                        <button onClick={() => selectCategory(c)} className="p-1 rounded bg-[#FAF2EB]"><Pencil className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => duplicateAdminCategory(c.id)} className="p-1 rounded bg-[#FAF2EB]"><Copy className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => deleteAdminCategory(c.id)} className="p-1 rounded bg-[#FEE2E2] text-[#C82828]"><Trash2 className="w-3.5 h-3.5" /></button>
                       </div>
                     </td>
                   </tr>
@@ -175,29 +211,65 @@ export const AdminCategoriesScreen: React.FC<{ onNavigate: (s: AdminScreenId) =>
           <div>
             <label className="text-[11.5px] font-bold">Kategoriya rasmi</label>
             <div className="mt-1 flex items-center gap-2.5">
-              <img src={selected.image} alt="" className="w-16 h-14 rounded-xl object-cover border border-[#EADBD0]" />
-              <div className="flex-1 border border-dashed border-[#DFC9B7] rounded-xl p-2 text-center text-[10.5px]">
+              <img src={catImage} alt="" className="w-16 h-14 rounded-xl object-cover border border-[#EADBD0]" />
+              <label className="flex-1 border border-dashed border-[#DFC9B7] rounded-xl p-2 text-center text-[10.5px] cursor-pointer hover:bg-[#FAF2EB]">
                 <div className="font-bold text-[#8E3A17]">Rasmni almashtirish</div>
-                <div className="text-[#7D685C]">JPG, PNG (maks. 2 MB)</div>
-              </div>
+                <div className="text-[#7D685C]">JPG, PNG</div>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      if (typeof reader.result === 'string') setCatImage(reader.result);
+                    };
+                    reader.readAsDataURL(file);
+                  }}
+                />
+              </label>
             </div>
           </div>
           <div className="flex items-center justify-between pt-1">
-            <span className="text-[12px] font-bold">Holat</span>
+            <span className="text-[12px] font-bold">{tr("Holat")}</span>
             <label className="flex items-center gap-2 text-[11.5px]">
               <button
+                type="button"
                 onClick={() => setActive(!active)}
                 className={`w-10 h-5 rounded-full p-0.5 transition ${active ? 'bg-[#8E3A17]' : 'bg-[#D9C7B9]'}`}
               >
                 <span className={`block w-4 h-4 rounded-full bg-white transition-transform ${active ? 'translate-x-5' : ''}`} />
               </button>
-              Faol (saytda ko‘rinadi)
+              Faol
             </label>
           </div>
           <div className="grid grid-cols-2 gap-2 pt-2">
-            <button className="py-2 rounded-xl border border-[#DFC9B7] text-[12.5px] font-bold">Bekor qilish</button>
-            <button className="py-2 rounded-xl bg-[#8E3A17] text-white text-[12.5px] font-bold flex items-center justify-center gap-1">
-              <Save className="w-3.5 h-3.5" /> Saqlash
+            <button
+              type="button"
+              onClick={() => selected && selectCategory(selected)}
+              className="py-2 rounded-xl border border-[#DFC9B7] text-[12.5px] font-bold"
+            >
+              {tr("Bekor qilish")}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (selected) {
+                  updateAdminCategory(selected.id, {
+                    name: catName,
+                    slug: catSlug,
+                    description: catDesc,
+                    status: active ? 'Faol' : 'Nofaol',
+                    image: catImage,
+                  });
+                  onToast?.('Kategoriya yangilandi');
+                }
+              }}
+              className="py-2 rounded-xl bg-[#8E3A17] text-white text-[12.5px] font-bold flex items-center justify-center gap-1"
+            >
+              <Save className="w-3.5 h-3.5" /> {tr("Saqlash")}
             </button>
           </div>
         </div>
@@ -207,13 +279,20 @@ export const AdminCategoriesScreen: React.FC<{ onNavigate: (s: AdminScreenId) =>
 };
 
 // 38_Add_Category.png
-export const AdminAddCategoryScreen: React.FC<{ onNavigate: (s: AdminScreenId) => void }> = ({
+export const AdminAddCategoryScreen: React.FC<{
+  onNavigate: (s: AdminScreenId) => void;
+  onToast?: (t: string) => void;
+}> = ({
   onNavigate,
+  onToast,
 }) => {
-  const [name, setName] = useState('Kreslolar');
-  const [slug, setSlug] = useState('kreslolar');
-  const [desc, setDesc] = useState('Uy va ofis uchun qulay kreslolar. O‘qish, ishlash va dam olish uchun ideal tanlov.');
+  const { tr } = useAppPrefs();
+  const { addAdminCategory } = useStore();
+  const [name, setName] = useState('');
+  const [slug, setSlug] = useState('');
+  const [desc, setDesc] = useState('Uy va ofis uchun qulay zamonaviy mebellar to‘plami.');
   const [iconIdx, setIconIdx] = useState(0);
+  const [catImage, setCatImage] = useState(PRESET_CAT_IMAGES[0]);
   const [active, setActive] = useState(true);
   const icons = [Armchair, Sofa, Armchair, Box, Briefcase, LampFloor, Headphones, Laptop, Shirt, Sprout, Gamepad2, LayoutGrid];
 
@@ -229,7 +308,11 @@ export const AdminAddCategoryScreen: React.FC<{ onNavigate: (s: AdminScreenId) =
             <label className="text-[12px] font-bold">Kategoriya nomi *</label>
             <input
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (!slug) setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
+              }}
+              placeholder="Masalan: Bolalar xonasi"
               className="w-full mt-1 bg-[#FAF2EB] border border-[#EADBD0] rounded-xl px-3 py-2 text-[13px]"
             />
           </div>
@@ -238,6 +321,7 @@ export const AdminAddCategoryScreen: React.FC<{ onNavigate: (s: AdminScreenId) =
             <input
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
+              placeholder="bolalar-xonasi"
               className="w-full mt-1 bg-[#FAF2EB] border border-[#EADBD0] rounded-xl px-3 py-2 text-[13px]"
             />
           </div>
@@ -252,6 +336,24 @@ export const AdminAddCategoryScreen: React.FC<{ onNavigate: (s: AdminScreenId) =
             className="w-full mt-1 bg-[#FAF2EB] border border-[#EADBD0] rounded-xl px-3 py-2 text-[12.5px]"
           />
           <div className="text-right text-[11px] text-[#7D685C]">{desc.length} / 250</div>
+        </div>
+
+        <div>
+          <label className="text-[12px] font-bold">Kategoriya rasmi</label>
+          <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 mt-1.5">
+            {PRESET_CAT_IMAGES.map((img) => (
+              <button
+                key={img}
+                type="button"
+                onClick={() => setCatImage(img)}
+                className={`rounded-xl overflow-hidden aspect-[1.2/1] border-2 ${
+                  catImage === img ? 'border-[#A54B23]' : 'border-transparent'
+                }`}
+              >
+                <img src={img} alt="" className="w-full h-full object-cover" />
+              </button>
+            ))}
+          </div>
         </div>
 
         <div>
@@ -282,7 +384,7 @@ export const AdminAddCategoryScreen: React.FC<{ onNavigate: (s: AdminScreenId) =
         </div>
 
         <div className="flex items-center gap-3 pt-1">
-          <span className="text-[12.5px] font-bold">Holat</span>
+          <span className="text-[12.5px] font-bold">{tr("Holat")}</span>
           <button
             onClick={() => setActive(!active)}
             className={`w-10 h-5 rounded-full p-0.5 transition ${active ? 'bg-[#8E3A17]' : 'bg-[#D9C7B9]'}`}
@@ -297,13 +399,24 @@ export const AdminAddCategoryScreen: React.FC<{ onNavigate: (s: AdminScreenId) =
             onClick={() => onNavigate('categories')}
             className="py-2.5 rounded-xl border border-[#DFC9B7] font-bold text-[13px]"
           >
-            Bekor qilish
+            {tr("Bekor qilish")}
           </button>
           <button
-            onClick={() => onNavigate('categories')}
+            type="button"
+            onClick={() => {
+              addAdminCategory({
+                name: name.trim() || 'Yangi kategoriya',
+                slug: slug.trim() || 'yangi-kategoriya',
+                description: desc,
+                status: active ? 'Faol' : 'Nofaol',
+                image: catImage,
+              });
+              onToast?.('Kategoriya qo‘shildi');
+              onNavigate('categories');
+            }}
             className="py-2.5 rounded-xl bg-[#8E3A17] text-white font-bold text-[13px] shadow"
           >
-            + Kategoriya qo‘shish
+            {tr("+ Kategoriya qo‘shish")}
           </button>
         </div>
       </div>
@@ -338,7 +451,7 @@ export const AdminAddCategoryScreen: React.FC<{ onNavigate: (s: AdminScreenId) =
             <li><strong>Slug (URL)</strong> — manzil (URL) uchun qisqa va lotincha nom (masalan: kreslolar).</li>
             <li><strong>Tavsif</strong> — kategoriya haqida qisqacha ma’lumot.</li>
             <li><strong>Ikonka</strong> — ro‘yxatda va menyuda ko‘rinadigan belgi.</li>
-            <li><strong>Holat</strong> — kategoriya saytda faol yoki faol emasligini belgilaydi.</li>
+            <li><strong>{tr("Holat")}</strong> — kategoriya saytda faol yoki faol emasligini belgilaydi.</li>
           </ul>
         </div>
       </div>
@@ -348,6 +461,7 @@ export const AdminAddCategoryScreen: React.FC<{ onNavigate: (s: AdminScreenId) =
 
 // 39_Brands.png
 export const AdminBrandsScreen: React.FC = () => {
+  const { tr } = useAppPrefs();
   const [filter, setFilter] = useState<'Barchasi' | 'Faol' | 'Nofaol'>('Barchasi');
   const filtered = ADMIN_BRANDS.filter((b) => (filter === 'Barchasi' ? true : b.status === filter));
 
@@ -366,7 +480,7 @@ export const AdminBrandsScreen: React.FC = () => {
             <div className="text-[14px] font-extrabold mb-2.5">Brendlar bo‘yicha filter</div>
             <div className="space-y-1.5 text-[12.5px]">
               {[
-                { k: 'Barchasi' as const, label: 'Barchasi', count: 24 },
+                { k: 'Barchasi' as const, label: tr("Barchasi"), count: 24 },
                 { k: 'Faol' as const, label: 'Faol brendlar', count: 22 },
                 { k: 'Nofaol' as const, label: 'Nofaol brendlar', count: 2 },
               ].map((f) => (
@@ -408,11 +522,11 @@ export const AdminBrandsScreen: React.FC = () => {
 
         <div className="lg:col-span-9 bg-[#FFFDFB] border border-[#EADBD0] rounded-2xl p-3 sm:p-4 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div className="text-[15px] font-extrabold">Brendlar ro‘yxati (24)</div>
+            <div className="text-[15px] font-extrabold">{tr("Brendlar ro‘yxati (24)")}</div>
             <div className="flex items-center gap-2">
-              <button className="px-3 py-1.5 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[12px] font-semibold">Import (Excel)</button>
-              <button className="px-3 py-1.5 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[12px] font-semibold">Export (Excel)</button>
-              <button className="px-3.5 py-1.5 rounded-xl bg-[#8E3A17] text-white text-[12px] font-bold">+ Yangi brend</button>
+              <button className="px-3 py-1.5 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[12px] font-semibold">{tr("Import (Excel)")}</button>
+              <button className="px-3 py-1.5 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[12px] font-semibold">{tr("Export (Excel)")}</button>
+              <button className="px-3.5 py-1.5 rounded-xl bg-[#8E3A17] text-white text-[12px] font-bold">{tr("+ Yangi brend")}</button>
             </div>
           </div>
 
@@ -425,9 +539,9 @@ export const AdminBrandsScreen: React.FC = () => {
                   <th className="py-2">Brend logotipi</th>
                   <th className="py-2">Brend nomi</th>
                   <th className="py-2">Slug (URL)</th>
-                  <th className="py-2">Mahsulotlar</th>
-                  <th className="py-2">Holat</th>
-                  <th className="py-2 text-right">Amallar</th>
+                  <th className="py-2">{tr("Mahsulotlar")}</th>
+                  <th className="py-2">{tr("Holat")}</th>
+                  <th className="py-2 text-right">{tr("Amallar")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F5EAE0]">
@@ -458,8 +572,9 @@ export const AdminBrandsScreen: React.FC = () => {
   );
 };
 
-// 40_Inventory.png
+import { INVENTORY_ITEMS } from '../../data/adminData';
 export const AdminInventoryScreen: React.FC = () => {
+  const { tr } = useAppPrefs();
   const kirim = [
     { label: '17 Nov', value: 180 },
     { label: '22 Nov', value: 220 },
@@ -482,7 +597,7 @@ export const AdminInventoryScreen: React.FC = () => {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-        <AdminKpiCard icon={<Box className="w-6 h-6 text-[#A54B23]" />} iconBg="#FBEBE2" label="Jami mahsulotlar" value="1,356" trend="↑ +6%" />
+        <AdminKpiCard icon={<Box className="w-6 h-6 text-[#A54B23]" />} iconBg="#FBEBE2" label={tr("Jami mahsulotlar")} value="1,356" trend="↑ +6%" />
         <AdminKpiCard icon={<Layers className="w-6 h-6 text-[#15803D]" />} iconBg="#E1F7E7" label="Ombordagi umumiy son" value="12,840" trend="↑ +8%" />
         <AdminKpiCard icon={<AlertTriangle className="w-6 h-6 text-[#C82828]" />} iconBg="#FEE2E2" label="Kam qoldiq (≤ 10)" value="24" />
         <AdminKpiCard icon={<XCircle className="w-6 h-6 text-[#C82828]" />} iconBg="#FEE2E2" label="Tugagan mahsulotlar" value="5" />
@@ -516,12 +631,12 @@ export const AdminInventoryScreen: React.FC = () => {
           <div className="text-[14px] font-extrabold mb-2">Ombor holati</div>
           <DonutChart
             centerTop="1,356"
-            centerSub="Mahsulot"
+            centerSub={tr("Mahsulot")}
             size={136}
             segments={[
-              { label: 'Mavjud', value: '1,227 (90.5%)', percent: 90.5, color: '#45B83E' },
-              { label: 'Kam qoldiq', value: '24 (1.8%)', percent: 1.8, color: '#F59E0B' },
-              { label: 'Tugagan', value: '5 (0.4%)', percent: 0.4, color: '#EF4444' },
+              { label: tr("Mavjud"), value: '1,227 (90.5%)', percent: 90.5, color: '#45B83E' },
+              { label: tr("Kam qoldiq"), value: '24 (1.8%)', percent: 1.8, color: '#F59E0B' },
+              { label: tr("Tugagan"), value: '5 (0.4%)', percent: 0.4, color: '#EF4444' },
               { label: 'Arxiv', value: '100 (7.3%)', percent: 7.3, color: '#C7BDB6' },
             ]}
           />
@@ -531,7 +646,7 @@ export const AdminInventoryScreen: React.FC = () => {
           <div className="flex items-center justify-between">
             <span className="text-[14px] font-extrabold">Omborlar</span>
             <button className="px-2.5 py-1 rounded-lg bg-[#8E3A17] text-white text-[11px] font-bold">
-              + Ombor qo‘shish
+              {tr("+ Ombor qo‘shish")}
             </button>
           </div>
           {[
@@ -560,10 +675,10 @@ export const AdminInventoryScreen: React.FC = () => {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button className="px-3 py-1.5 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[12px] font-semibold">
-              <Upload className="w-3.5 h-3.5 inline mr-1" /> Import (Excel)
+              <Upload className="w-3.5 h-3.5 inline mr-1" /> {tr("Import (Excel)")}
             </button>
             <button className="px-3 py-1.5 rounded-xl bg-[#FAF2EB] border border-[#EADBD0] text-[12px] font-semibold">
-              <Download className="w-3.5 h-3.5 inline mr-1" /> Export (Excel)
+              <Download className="w-3.5 h-3.5 inline mr-1" /> {tr("Export (Excel)")}
             </button>
             <button className="px-3.5 py-1.5 rounded-xl bg-[#8E3A17] text-white text-[12px] font-bold">
               + Qoldiq qo‘shish
@@ -577,15 +692,15 @@ export const AdminInventoryScreen: React.FC = () => {
               <tr className="border-b border-[#EFE2D7] text-[#6E5A4F]">
                 <th className="py-2"><input type="checkbox" className="accent-[#A54B23]" /></th>
                 <th className="py-2">#</th>
-                <th className="py-2">Mahsulot</th>
+                <th className="py-2">{tr("Mahsulot")}</th>
                 <th className="py-2">SKU</th>
-                <th className="py-2">Kategoriya</th>
+                <th className="py-2">{tr("Kategoriya")}</th>
                 <th className="py-2">Brend</th>
                 <th className="py-2">Ombor</th>
                 <th className="py-2">Qoldiq</th>
                 <th className="py-2">Minimal</th>
-                <th className="py-2">Holat</th>
-                <th className="py-2 text-right">Amallar</th>
+                <th className="py-2">{tr("Holat")}</th>
+                <th className="py-2 text-right">{tr("Amallar")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F5EAE0]">
